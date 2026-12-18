@@ -68,9 +68,8 @@
   .lightbox-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(8, 10, 20, 0.88);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: var(--overlay-scrim);
+    backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -84,10 +83,10 @@
     flex-direction: column;
     max-width: 90vw;
     max-height: 90vh;
-    border-radius: var(--radius-lg);
-    background: rgba(18, 22, 38, 0.7);
-    border: 1px solid var(--border-glass);
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 30px rgba(99, 102, 241, 0.15);
+    border-radius: var(--radius-bento);
+    background: var(--paper-card);
+    border: 2px solid var(--paper-border-strong);
+    box-shadow: 0 6px 0 var(--stamp-shadow);
     overflow: hidden;
   }
 
@@ -96,14 +95,14 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 18px;
-    background: rgba(10, 14, 28, 0.85);
-    border-bottom: 1px solid var(--border-glass);
+    background: var(--paper-soft);
+    border-bottom: 1.5px solid var(--paper-border);
   }
 
   .file-title {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-muted);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--paper-ink);
     max-width: 400px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -117,30 +116,29 @@
   }
 
   .action-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid var(--border-glass);
-    color: #e2e8f0;
+    background: var(--paper-card);
+    border: 1.5px solid var(--paper-border-strong);
+    color: var(--paper-ink);
     width: 34px;
     height: 34px;
-    border-radius: 50%;
+    border-radius: var(--radius-btn);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     text-decoration: none;
-    transition: 0.2s;
+    box-shadow: 0 2px 0 var(--stamp-shadow);
+    transition: transform var(--dur-fast) var(--ease-spring);
   }
 
   .action-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #fff;
-    transform: scale(1.06);
+    transform: translateY(-2px);
+    background: var(--honey-light);
   }
 
   .close-btn:hover {
-    background: rgba(239, 68, 68, 0.3);
-    color: #f87171;
-    border-color: rgba(239, 68, 68, 0.4);
+    background: color-mix(in srgb, var(--danger-color) 20%, var(--paper-card));
+    color: var(--danger-color);
   }
 
   .image-wrapper {
@@ -154,15 +152,21 @@
 
   .lightbox-img {
     max-width: 100%;
-    max-height: 80vh;
-    border-radius: var(--radius-sm);
+    max-height: 78vh;
+    border-radius: 14px;
     object-fit: contain;
     user-select: none;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border: 1.5px solid var(--paper-border);
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: scale(0.98); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 </style>

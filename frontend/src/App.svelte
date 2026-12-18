@@ -35,6 +35,8 @@
   import ChatArea from './lib/components/ChatArea.svelte';
   import CallModal from './lib/components/CallModal.svelte';
   import NotificationToast from './lib/components/NotificationToast.svelte';
+  import PocketMascot from './lib/components/PocketMascot.svelte';
+  import './lib/stores/theme';
   import {
     handleIncomingCall,
     handleCallAccepted,
@@ -296,7 +298,7 @@
   }
 </script>
 
-<div class="app-layout">
+<div class="app-layout paper-canvas">
   {#if !$currentUser}
     <AuthModal />
   {:else}
@@ -305,6 +307,7 @@
     <CallModal />
     <NotificationToast />
   {/if}
+  <PocketMascot />
 </div>
 
 <style>
@@ -312,6 +315,8 @@
     display: flex;
     width: 100vw;
     height: 100vh;
-    background: var(--bg-primary);
+    background-color: var(--paper-bg);
+    position: relative;
+    overflow: hidden;
   }
 </style>

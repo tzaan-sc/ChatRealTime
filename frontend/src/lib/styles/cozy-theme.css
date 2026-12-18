@@ -1,0 +1,633 @@
+/* ==========================================================================
+   COZY STORYBOOK PAPER & KAWAII TACTILE BENTO — DESIGN SYSTEM
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-main: 'Nunito', 'Quicksand', system-ui, -apple-system, sans-serif;
+  --font-display: 'Nunito', 'Quicksand', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+
+  /* Core Storybook Paper Palette (Light Default) */
+  --paper-bg: #fffaf0;
+  --paper-card: #fffefa;
+  --paper-soft: #f9f2e1;
+  --paper-surface: #fdf7e8;
+  --paper-ink: #2b3318;
+  --paper-muted: #676653;
+  --paper-dim: #8c8974;
+  --paper-border: #e3dcc7;
+  --paper-border-strong: #cfc6ac;
+
+  /* Honey Accent */
+  --honey: #efa53a;
+  --honey-light: #f4ca5c;
+  --honey-deep: #c57e1b;
+  --honey-ink: #3a2709;
+
+  /* Semantic Pastel Tints (used with color-mix()) */
+  --pastel-sage: #a9c686;
+  --pastel-honey: #f4ca5c;
+  --pastel-peach: #f4a48a;
+  --pastel-sky: #8ecae6;
+  --pastel-lavender: #b9a8ec;
+  --pastel-berry: #eca0b8;
+
+  /* Status Colors */
+  --online-color: #4ea854;
+  --offline-color: #a6a08d;
+  --danger-color: #d9534f;
+  --danger-deep: #ad3935;
+  --success-color: #4d9e58;
+  --warning-color: #e4972b;
+  --info-color: #4690b8;
+
+  /* Default Palette: Matcha Olive */
+  --nav-bg: #4a5a27;
+  --nav-bg-deep: #39461d;
+  --nav-bg-soft: #596c31;
+  --nav-text: #fffaf0;
+  --nav-text-muted: #d7e2bd;
+  --nav-border: #3a471e;
+
+  --accent-primary: #5b712f;
+  --accent-hover: #4a5a27;
+  --accent-deep: #37441b;
+  --accent-soft: color-mix(in srgb, var(--accent-primary) 14%, var(--paper-card));
+  --accent-gradient: linear-gradient(135deg, #5f7632 0%, #4a5a27 100%);
+
+  /* Bubbles */
+  --bubble-me: var(--nav-bg);
+  --bubble-me-border: var(--nav-bg-deep);
+  --bubble-me-text: #fffaf0;
+  --bubble-other: var(--paper-card);
+  --bubble-other-border: var(--paper-border);
+  --bubble-other-text: var(--paper-ink);
+
+  /* Stamp Shadows (Hard tactile lip, no blurry SaaS drop-shadows) */
+  --stamp-shadow: #d5ccb3;
+  --stamp-shadow-accent: var(--accent-deep);
+  --stamp-shadow-honey: #c57e1b;
+  --stamp-shadow-danger: #a63430;
+  --card-shadow: 0 3px 0 var(--paper-border);
+  --bento-shadow: 0 4px 0 var(--paper-border);
+
+  /* Hierarchical Rounded Geometry */
+  --radius-btn: 12px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-card: 20px;
+  --radius-lg: 20px;
+  --radius-bento: 28px;
+  --radius-pill: 999px;
+
+  /* Motion Physics */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-base: 260ms;
+  --dur-slow: 420ms;
+
+  /* Legacy Variable Compatibility Bridge */
+  --bg-primary: var(--paper-bg);
+  --bg-secondary: var(--paper-soft);
+  --bg-surface: var(--paper-card);
+  --bg-card: var(--paper-card);
+  --bg-glass: var(--paper-card);
+  --border-glass: var(--paper-border);
+  --border-focus: color-mix(in srgb, var(--honey) 45%, transparent);
+  --text-main: var(--paper-ink);
+  --text-primary: var(--paper-ink);
+  --text-muted: var(--paper-muted);
+  --text-dim: var(--paper-dim);
+
+  /* Storybook paper dot grid */
+  --paper-dot-color: rgba(145, 133, 102, 0.22);
+  --overlay-scrim: rgba(43, 51, 24, 0.48);
+  --selection-bg: color-mix(in srgb, var(--honey-light) 55%, var(--paper-bg));
+  --selection-text: var(--paper-ink);
+}
+
+/* ==========================================================================
+   5 CUTE QUICK-SWITCH COLOR PALETTES
+   ========================================================================== */
+
+/* 1. Matcha Olive (default above, explicit override for clarity) */
+:root[data-palette='matcha'] {
+  --nav-bg: #4a5a27;
+  --nav-bg-deep: #37441b;
+  --nav-bg-soft: #5c7032;
+  --nav-text: #fffaf0;
+  --nav-text-muted: #d8e5bf;
+  --nav-border: #37441b;
+  --accent-primary: #5e7431;
+  --accent-hover: #4a5a27;
+  --accent-deep: #37441b;
+  --accent-gradient: linear-gradient(135deg, #647b34 0%, #4a5a27 100%);
+  --selection-bg: color-mix(in srgb, #f4ca5c 55%, #fffaf0);
+}
+
+/* 2. Oải Hương / Lavender Storybook */
+:root[data-palette='lavender'] {
+  --nav-bg: #524a96;
+  --nav-bg-deep: #3d3674;
+  --nav-bg-soft: #655cb0;
+  --nav-text: #fffaf0;
+  --nav-text-muted: #ded9ff;
+  --nav-border: #3d3674;
+  --accent-primary: #665db3;
+  --accent-hover: #524a96;
+  --accent-deep: #3d3674;
+  --accent-gradient: linear-gradient(135deg, #746bc2 0%, #524a96 100%);
+  --selection-bg: color-mix(in srgb, #b9a8ec 55%, #fffaf0);
+}
+
+/* 3. Đào Sữa / Peach Milk */
+:root[data-palette='peach'] {
+  --nav-bg: #9b4f41;
+  --nav-bg-deep: #7a3c30;
+  --nav-bg-soft: #b56151;
+  --nav-text: #fffaf0;
+  --nav-text-muted: #ffdcd3;
+  --nav-border: #7a3c30;
+  --accent-primary: #c96855;
+  --accent-hover: #a85343;
+  --accent-deep: #7a3c30;
+  --accent-gradient: linear-gradient(135deg, #d67663 0%, #9b4f41 100%);
+  --selection-bg: color-mix(in srgb, #f4a48a 55%, #fffaf0);
+}
+
+/* 4. Bầu Trời / Sky Mint */
+:root[data-palette='sky'] {
+  --nav-bg: #2e5d6b;
+  --nav-bg-deep: #214550;
+  --nav-bg-soft: #3c7485;
+  --nav-text: #fffaf0;
+  --nav-text-muted: #cceaf2;
+  --nav-border: #214550;
+  --accent-primary: #3b7d91;
+  --accent-hover: #2e5d6b;
+  --accent-deep: #214550;
+  --accent-gradient: linear-gradient(135deg, #4b90a4 0%, #2e5d6b 100%);
+  --selection-bg: color-mix(in srgb, #8ecae6 55%, #fffaf0);
+}
+
+/* 5. Dâu Bơ / Berry Cocoa */
+:root[data-palette='berry'] {
+  --nav-bg: #7c3f5b;
+  --nav-bg-deep: #5e2d44;
+  --nav-bg-soft: #965070;
+  --nav-text: #fffaf0;
+  --nav-text-muted: #f8d4e4;
+  --nav-border: #5e2d44;
+  --accent-primary: #a65279;
+  --accent-hover: #7c3f5b;
+  --accent-deep: #5e2d44;
+  --accent-gradient: linear-gradient(135deg, #b86289 0%, #7c3f5b 100%);
+  --selection-bg: color-mix(in srgb, #eca0b8 55%, #fffaf0);
+}
+
+/* ==========================================================================
+   COZY TWILIGHT DARK MODE
+   Soft dark ink canvas while keeping bento cards & illustrations vibrant!
+   ========================================================================== */
+:root[data-theme='dark'] {
+  --paper-bg: #1c1f18;
+  --paper-card: #262a21;
+  --paper-soft: #20241c;
+  --paper-surface: #2b3025;
+  --paper-ink: #f6f1e3;
+  --paper-muted: #c2bda9;
+  --paper-dim: #97927f;
+  --paper-border: #3d4334;
+  --paper-border-strong: #4e5543;
+
+  --stamp-shadow: #121510;
+  --card-shadow: 0 3px 0 #131610;
+  --bento-shadow: 0 4px 0 #131610;
+
+  --bubble-other: #2c3127;
+  --bubble-other-border: #434a39;
+  --bubble-other-text: #f6f1e3;
+
+  --paper-dot-color: rgba(244, 202, 92, 0.09);
+  --overlay-scrim: rgba(11, 13, 9, 0.72);
+  --selection-bg: color-mix(in srgb, var(--honey) 45%, #262a21);
+  --selection-text: #fffaf0;
+}
+
+/* Vibrant Bento Cards in Dark Mode (keep playful illustrated colors rich!) */
+:root[data-theme='dark'] .bento-vibrant-sage {
+  background: color-mix(in srgb, #7ca355 28%, #252b20) !important;
+  border-color: color-mix(in srgb, #a9c686 45%, #3d4334) !important;
+}
+:root[data-theme='dark'] .bento-vibrant-honey {
+  background: color-mix(in srgb, #efa53a 28%, #2b261c) !important;
+  border-color: color-mix(in srgb, #f4ca5c 50%, #443a24) !important;
+}
+:root[data-theme='dark'] .bento-vibrant-lavender {
+  background: color-mix(in srgb, #8b7ad6 30%, #242233) !important;
+  border-color: color-mix(in srgb, #b9a8ec 45%, #3e3a56) !important;
+}
+:root[data-theme='dark'] .bento-vibrant-peach {
+  background: color-mix(in srgb, #e58367 28%, #2e221f) !important;
+  border-color: color-mix(in srgb, #f4a48a 45%, #4b352f) !important;
+}
+:root[data-theme='dark'] .bento-vibrant-sky {
+  background: color-mix(in srgb, #5ba9cf 28%, #1e2a30) !important;
+  border-color: color-mix(in srgb, #8ecae6 45%, #344a55) !important;
+}
+
+/* ==========================================================================
+   BASE RESET & TYPOGRAPHY
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  font-family: var(--font-main);
+  font-weight: 600;
+  background-color: var(--paper-bg);
+  color: var(--paper-ink);
+  min-height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 260ms ease, color 260ms ease;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-main);
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+h4,
+.cozy-heading {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: var(--paper-ink);
+}
+
+/* Palette-Synced Text Selection */
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+::-moz-selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+/* Thin Rounded Storybook Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--nav-bg) 30%, var(--paper-border));
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--nav-bg) 55%, var(--paper-border));
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+/* ==========================================================================
+   STORYBOOK SURFACES, BENTO CARDS & 3D TACTILE BUTTON UTILITIES
+   ========================================================================== */
+.paper-canvas {
+  background-color: var(--paper-bg);
+  background-image: radial-gradient(var(--paper-dot-color) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+
+/* Replace glass-card with cozy warm paper tactile card */
+.glass-card,
+.paper-card {
+  background: var(--paper-card);
+  border: 1.5px solid var(--paper-border);
+  box-shadow: var(--card-shadow);
+}
+
+/* color-mix() Pastel Bento Cards — auto-deepen on hover */
+.bento-card {
+  --bento-tint: var(--pastel-honey);
+  background: color-mix(in srgb, var(--bento-tint) 16%, var(--paper-card));
+  border: 1.5px solid color-mix(in srgb, var(--bento-tint) 38%, var(--paper-border));
+  border-radius: var(--radius-bento);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--bento-tint) 28%, var(--paper-border));
+  transition:
+    background-color var(--dur-base) var(--ease-spring),
+    border-color var(--dur-base) ease,
+    transform var(--dur-base) var(--ease-spring),
+    box-shadow var(--dur-base) var(--ease-spring);
+}
+
+.bento-card:hover {
+  background: color-mix(in srgb, var(--bento-tint) 28%, var(--paper-card));
+  border-color: color-mix(in srgb, var(--bento-tint) 58%, var(--paper-border));
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--bento-tint) 35%, var(--paper-border));
+}
+
+/* 3D Stamp Button (Hard 3px bottom lip, presses down 2px on active) */
+.stamp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--accent-deep);
+  background: var(--accent-primary);
+  color: #fffaf0;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--stamp-shadow-accent);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur-fast) var(--ease-spring),
+    background-color var(--dur-fast) ease;
+}
+
+.stamp-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-primary) 88%, #ffffff);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--stamp-shadow-accent);
+}
+
+.stamp-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--stamp-shadow-accent);
+}
+
+.stamp-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.stamp-btn-honey {
+  background: var(--honey-light);
+  border-color: var(--honey-deep);
+  color: var(--honey-ink);
+  box-shadow: 0 3px 0 var(--stamp-shadow-honey);
+}
+
+.stamp-btn-honey:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--honey) 40%, var(--honey-light));
+  box-shadow: 0 4px 0 var(--stamp-shadow-honey);
+}
+
+.stamp-btn-honey:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--stamp-shadow-honey);
+}
+
+.stamp-btn-paper {
+  background: var(--paper-card);
+  border-color: var(--paper-border-strong);
+  color: var(--paper-ink);
+  box-shadow: 0 3px 0 var(--stamp-shadow);
+}
+
+.stamp-btn-paper:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--honey-light) 22%, var(--paper-card));
+  box-shadow: 0 4px 0 var(--stamp-shadow);
+}
+
+.stamp-btn-paper:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--stamp-shadow);
+}
+
+/* Square Icon Button: bounces up -2px on hover, scales 0.9 on active */
+.cozy-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--paper-border);
+  background: var(--paper-card);
+  color: var(--paper-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--stamp-shadow);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.cozy-icon-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--honey-light) 25%, var(--paper-card));
+  border-color: var(--honey);
+}
+
+.cozy-icon-btn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+/* Tactile Pill */
+.cozy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1.5px solid var(--paper-border);
+  background: var(--paper-card);
+  color: var(--paper-ink);
+}
+
+/* ==========================================================================
+   KEYFRAMES & STAGGERED ENTRANCE
+   ========================================================================== */
+@keyframes cozyPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cozySquish {
+  0% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.16, 0.84) translateY(5px);
+  }
+  65% {
+    transform: scale(0.93, 1.09) translateY(-6px);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes cozyFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes flagSway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes cloudDrift {
+  0% {
+    transform: translateX(-12%);
+  }
+  100% {
+    transform: translateX(112vw);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translateY(-10vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(105vh) translateX(48px) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes waveShift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes steamRise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.85);
+  }
+  40% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(1.15);
+  }
+}
+
+@keyframes heartFloatUp {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.5) rotate(-8deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(var(--dx, 14px), -42px) scale(1.15) rotate(10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx2, 24px), -88px) scale(0.8) rotate(-6deg);
+  }
+}
+
+@keyframes stickerDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.5) rotate(-14deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(22px) scale(1.08) rotate(8deg);
+  }
+  70% {
+    transform: translateY(68px) scale(0.98) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(var(--drop-y, 88px)) scale(1) rotate(var(--drop-rot, -3deg));
+  }
+}
+
+/* ==========================================================================
+   STRICT ACCESSIBILITY: PREFERS-REDUCED-MOTION
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .bento-card:hover,
+  .stamp-btn:hover,
+  .stamp-btn:active,
+  .cozy-icon-btn:hover,
+  .cozy-icon-btn:active {
+    transform: none !important;
+  }
+}

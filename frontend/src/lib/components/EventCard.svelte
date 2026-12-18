@@ -130,16 +130,17 @@
 <style>
   .event-card {
     width: 100%;
-    max-width: 480px;
-    background: rgba(22, 27, 46, 0.85);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    border-radius: 12px;
+    max-width: 460px;
+    background: var(--paper-card);
+    border: 1.5px solid color-mix(in srgb, var(--pastel-sage) 60%, var(--paper-border));
+    border-radius: var(--radius-card);
     padding: 14px 16px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     margin: 4px 0;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 3px 0 var(--stamp-shadow);
+    color: var(--paper-ink);
   }
 
   .event-top {
@@ -151,24 +152,27 @@
   .date-badge {
     width: 52px;
     height: 54px;
-    background: rgba(16, 185, 129, 0.15);
-    border: 1px solid rgba(16, 185, 129, 0.4);
-    border-radius: 10px;
+    background: var(--honey-light);
+    border: 1.5px solid var(--honey-deep);
+    border-radius: 13px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: 0 2px 0 var(--stamp-shadow-honey);
   }
+
   .date-badge .month {
     font-size: 10px;
-    font-weight: 700;
-    color: #34d399;
+    font-weight: 900;
+    color: var(--honey-ink);
   }
+
   .date-badge .day {
-    font-size: 18px;
-    font-weight: 800;
-    color: #fff;
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--honey-ink);
     line-height: 1;
   }
 
@@ -178,54 +182,54 @@
     flex-direction: column;
     gap: 3px;
   }
+
   .event-header-line {
     display: flex;
     align-items: center;
     gap: 6px;
   }
+
   .event-tag {
     font-size: 10.5px;
-    font-weight: 600;
-    color: #34d399;
+    font-weight: 800;
+    color: var(--accent-primary);
   }
+
   .past-tag {
     font-size: 10px;
-    padding: 1px 5px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #94a3b8;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--paper-soft);
+    color: var(--paper-muted);
   }
 
   .event-title {
     margin: 0;
-    font-size: 14.5px;
-    font-weight: 600;
-    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--paper-ink);
     line-height: 1.3;
   }
+
   .meta-row {
     display: flex;
     align-items: center;
     gap: 6px;
     font-size: 12px;
-    color: #cbd5e1;
-  }
-  .meta-icon {
-    color: #38bdf8;
-    flex-shrink: 0;
+    color: var(--paper-muted);
   }
 
   .event-desc {
     font-size: 12.5px;
-    color: #94a3b8;
+    color: var(--paper-muted);
     margin: 0;
-    line-height: 1.4;
-    background: rgba(255, 255, 255, 0.03);
-    padding: 6px 10px;
-    border-radius: 6px;
+    line-height: 1.45;
+    background: var(--paper-soft);
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--paper-border);
   }
 
-  /* Attendees Bar & RSVP */
   .attendees-bar {
     display: flex;
     align-items: center;
@@ -233,17 +237,15 @@
     flex-wrap: wrap;
     gap: 8px;
     padding-top: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1.5px dashed var(--paper-border);
   }
+
   .attendee-avatars {
     display: flex;
     align-items: center;
     gap: 6px;
     font-size: 11.5px;
-    color: var(--text-dim);
-  }
-  .users-icon {
-    color: #818cf8;
+    color: var(--paper-muted);
   }
 
   .rsvp-actions {
@@ -251,40 +253,41 @@
     align-items: center;
     gap: 5px;
   }
+
   .rsvp-btn {
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 8px;
-    border-radius: 6px;
+    padding: 5px 9px;
+    border-radius: 9px;
     font-size: 11px;
-    font-weight: 500;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #cbd5e1;
+    font-weight: 800;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-ink);
     cursor: pointer;
-    transition: 0.15s;
+    transition: transform var(--dur-fast) var(--ease-spring);
   }
+
   .rsvp-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    transform: translateY(-1px);
   }
+
   .going-btn.active {
-    background: rgba(16, 185, 129, 0.2);
-    border-color: rgba(16, 185, 129, 0.5);
-    color: #34d399;
-    font-weight: 600;
+    background: color-mix(in srgb, var(--pastel-sage) 36%, var(--paper-card));
+    border-color: var(--success-color);
+    color: var(--paper-ink);
   }
+
   .maybe-btn.active {
-    background: rgba(245, 158, 11, 0.2);
-    border-color: rgba(245, 158, 11, 0.5);
-    color: #fbbf24;
-    font-weight: 600;
+    background: color-mix(in srgb, var(--pastel-honey) 36%, var(--paper-card));
+    border-color: var(--honey-deep);
+    color: var(--paper-ink);
   }
+
   .decline-btn.active {
-    background: rgba(239, 68, 68, 0.2);
-    border-color: rgba(239, 68, 68, 0.5);
-    color: #f87171;
-    font-weight: 600;
+    background: color-mix(in srgb, var(--danger-color) 20%, var(--paper-card));
+    border-color: var(--danger-color);
+    color: var(--danger-color);
   }
 </style>

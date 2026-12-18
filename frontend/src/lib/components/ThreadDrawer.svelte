@@ -182,18 +182,28 @@
 <style>
   .thread-drawer {
     width: 360px;
+    max-width: 92vw;
     height: 100%;
     display: flex;
     flex-direction: column;
-    background: #0b1120;
-    border-left: 1px solid var(--border-glass, rgba(255, 255, 255, 0.1));
-    z-index: 20;
-    animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    background: var(--paper-card);
+    border-radius: 0;
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+    border-left: 2px solid var(--paper-border);
+    box-shadow: none;
+    z-index: 25;
+    animation: slideIn 280ms var(--ease-expo-out);
   }
 
   @keyframes slideIn {
-    from { transform: translateX(100%); }
-    to { transform: translateX(0); }
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
   }
 
   .drawer-header {
@@ -201,7 +211,8 @@
     justify-content: space-between;
     align-items: center;
     padding: 14px 18px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1.5px solid var(--paper-border);
+    background: var(--paper-soft);
   }
 
   .header-title {
@@ -210,41 +221,45 @@
     gap: 10px;
   }
 
-  .thread-icon {
-    color: #38bdf8;
+  :global(.thread-icon) {
+    color: var(--accent-primary);
   }
 
   .header-title h3 {
     margin: 0;
-    font-size: 15px;
-    color: #fff;
+    font-size: 15.5px;
+    color: var(--paper-ink);
   }
 
   .sub-title {
     font-size: 11px;
-    color: #94a3b8;
+    color: var(--paper-muted);
   }
 
   .close-btn {
-    background: transparent;
-    border: none;
-    color: #94a3b8;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--paper-card);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-muted);
     cursor: pointer;
-    border-radius: 6px;
-    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .close-btn:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.1);
+    color: var(--paper-ink);
+    border-color: var(--honey);
   }
 
   .root-message-card {
     margin: 12px;
     padding: 12px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 10px;
+    background: color-mix(in srgb, var(--pastel-honey) 18%, var(--paper-card));
+    border: 1.5px solid var(--paper-border-strong);
+    border-radius: 16px;
   }
 
   .root-header {
@@ -261,26 +276,27 @@
   }
 
   .author-avatar {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
+    border: 1.5px solid var(--paper-border-strong);
   }
 
   .author-name {
     font-size: 12.5px;
-    font-weight: 600;
-    color: #a78bfa;
+    font-weight: 800;
+    color: var(--accent-primary);
   }
 
   .root-time {
     font-size: 11px;
-    color: #64748b;
+    color: var(--paper-dim);
   }
 
   .root-image {
     max-width: 100%;
     max-height: 180px;
-    border-radius: 6px;
+    border-radius: 10px;
   }
 
   .replies-divider {
@@ -288,17 +304,18 @@
     align-items: center;
     margin: 0 16px;
     font-size: 11px;
-    color: #64748b;
+    font-weight: 800;
+    color: var(--paper-dim);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.05em;
   }
 
   .replies-divider::before,
   .replies-divider::after {
     content: '';
     flex: 1;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.08);
+    height: 1.5px;
+    background: var(--paper-border);
   }
 
   .replies-divider span {
@@ -317,14 +334,14 @@
   .thread-loading,
   .thread-empty {
     text-align: center;
-    color: #64748b;
+    color: var(--paper-muted);
     font-size: 13px;
     margin-top: 30px;
   }
 
   .thread-empty span {
     font-size: 11.5px;
-    color: #475569;
+    color: var(--paper-dim);
   }
 
   .reply-row {
@@ -339,15 +356,19 @@
 
   .reply-bubble {
     max-width: 85%;
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.07);
-    color: #f1f5f9;
+    padding: 9px 12px;
+    border-radius: 16px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-ink);
+    box-shadow: 0 2px 0 var(--stamp-shadow);
   }
 
   .reply-bubble.bubble-me {
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    color: #fff;
+    background: var(--bubble-me);
+    border-color: var(--bubble-me-border);
+    color: var(--bubble-me-text);
+    box-shadow: 0 2px 0 var(--bubble-me-border);
   }
 
   .reply-author-row {
@@ -356,59 +377,61 @@
 
   .reply-author {
     font-size: 11px;
-    font-weight: 600;
-    color: #38bdf8;
+    font-weight: 800;
+    color: var(--accent-primary);
   }
 
   .reply-time {
     display: block;
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.5);
+    opacity: 0.7;
     text-align: right;
     margin-top: 3px;
   }
 
   .thread-input-area {
     padding: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(15, 23, 42, 0.5);
+    border-top: 1.5px solid var(--paper-border);
+    background: var(--paper-soft);
   }
 
   .input-box {
     display: flex;
     align-items: center;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 4px 8px;
+    gap: 6px;
+    background: var(--paper-card);
+    border: 1.5px solid var(--paper-border-strong);
+    border-radius: 14px;
+    padding: 5px 8px;
   }
 
   .input-box input {
     flex: 1;
     background: transparent;
     border: none;
-    color: #fff;
+    color: var(--paper-ink);
     padding: 6px;
     font-size: 13px;
+    font-weight: 700;
     outline: none;
   }
 
   .input-box .send-btn {
-    background: #6366f1;
-    border: none;
-    color: #fff;
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
+    background: var(--accent-primary);
+    border: 1.5px solid var(--accent-deep);
+    color: #fffaf0;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: 0.15s;
+    box-shadow: 0 2px 0 var(--stamp-shadow-accent);
   }
 
   .input-box .send-btn:disabled {
-    opacity: 0.4;
+    opacity: 0.45;
     cursor: not-allowed;
   }
 </style>

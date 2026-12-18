@@ -180,73 +180,75 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.7);
+    background: var(--overlay-scrim);
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 100;
+    z-index: 1000;
     backdrop-filter: blur(4px);
+    padding: 16px;
   }
 
   .modal-box {
     width: 440px;
-    max-width: 92vw;
+    max-width: 94vw;
     max-height: 85vh;
-    background: #0f172a;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 12px;
+    background: var(--paper-card);
+    border: 2px solid var(--paper-border-strong);
+    border-radius: var(--radius-bento);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 5px 0 var(--stamp-shadow);
+    animation: cozyPopIn 240ms var(--ease-spring);
   }
 
   .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 14px 18px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 15px 18px;
+    border-bottom: 1.5px solid var(--paper-border);
   }
 
   .title-wrap {
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-
-  .header-icon {
-    color: #38bdf8;
+    color: var(--accent-primary);
   }
 
   .title-wrap h3 {
     margin: 0;
-    font-size: 16px;
-    color: #fff;
+    font-size: 16.5px;
+    color: var(--paper-ink);
   }
 
   .close-btn {
-    background: transparent;
-    border: none;
-    color: #94a3b8;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-muted);
     cursor: pointer;
-  }
-
-  .close-btn:hover {
-    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .preview-box {
     margin: 12px 16px 8px;
-    padding: 10px;
-    background: rgba(255, 255, 255, 0.04);
-    border-left: 3px solid #38bdf8;
-    border-radius: 4px;
+    padding: 10px 12px;
+    background: color-mix(in srgb, var(--pastel-honey) 18%, var(--paper-card));
+    border-left: 3.5px solid var(--honey);
+    border-radius: 10px;
   }
 
   .preview-label {
     font-size: 11px;
-    color: #94a3b8;
+    font-weight: 800;
+    color: var(--paper-muted);
     display: block;
     margin-bottom: 3px;
   }
@@ -254,7 +256,7 @@
   .preview-content {
     margin: 0;
     font-size: 13px;
-    color: #e2e8f0;
+    color: var(--paper-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -272,19 +274,20 @@
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: #fff;
+    font-weight: 700;
+    color: var(--paper-ink);
     cursor: pointer;
   }
 
   .toggle-option input {
-    accent-color: #6366f1;
+    accent-color: var(--accent-primary);
     width: 16px;
     height: 16px;
   }
 
   .option-hint {
-    font-size: 11px;
-    color: #94a3b8;
+    font-size: 11.5px;
+    color: var(--paper-muted);
     margin-left: 24px;
   }
 
@@ -293,29 +296,25 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 10px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-  }
-
-  .search-icon {
-    color: #64748b;
+    padding: 7px 12px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    border-radius: var(--radius-btn);
   }
 
   .search-box input {
     flex: 1;
     background: transparent;
     border: none;
-    color: #fff;
+    color: var(--paper-ink);
     font-size: 13px;
     outline: none;
   }
 
   .tabs-row {
     display: flex;
-    margin: 0 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 6px;
+    margin: 0 16px 6px;
   }
 
   .tab-btn {
@@ -325,33 +324,29 @@
     justify-content: center;
     gap: 6px;
     padding: 8px;
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    color: #94a3b8;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    border-radius: var(--radius-btn);
+    color: var(--paper-muted);
     font-size: 12.5px;
+    font-weight: 800;
     cursor: pointer;
-    transition: 0.15s;
-  }
-
-  .tab-btn:hover {
-    color: #fff;
   }
 
   .tab-btn.active {
-    color: #38bdf8;
-    border-bottom-color: #38bdf8;
-    font-weight: 600;
+    background: var(--nav-bg);
+    border-color: var(--nav-bg-deep);
+    color: var(--nav-text);
   }
 
   .targets-list {
     flex: 1;
     overflow-y: auto;
-    padding: 10px 16px;
+    padding: 8px 16px 14px;
     min-height: 180px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
   }
 
   .target-item {
@@ -359,18 +354,18 @@
     align-items: center;
     gap: 10px;
     padding: 8px 10px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 8px;
+    background: var(--paper-soft);
+    border: 1.5px solid transparent;
+    border-radius: 13px;
     cursor: pointer;
     text-align: left;
-    transition: 0.15s;
     width: 100%;
+    transition: background-color 150ms ease, border-color 150ms ease;
   }
 
   .target-item:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.1);
+    background: color-mix(in srgb, var(--pastel-honey) 22%, var(--paper-card));
+    border-color: var(--honey);
   }
 
   .target-avatar {
@@ -378,6 +373,7 @@
     height: 34px;
     border-radius: 50%;
     object-fit: cover;
+    border: 1.5px solid var(--paper-border-strong);
   }
 
   .target-info {
@@ -389,7 +385,8 @@
 
   .target-name {
     font-size: 13px;
-    color: #fff;
+    font-weight: 800;
+    color: var(--paper-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -397,26 +394,22 @@
 
   .target-sub {
     font-size: 11px;
-    color: #64748b;
+    color: var(--paper-dim);
   }
 
   .send-badge {
-    padding: 4px 10px;
-    background: rgba(99, 102, 241, 0.15);
-    color: #818cf8;
-    border-radius: 6px;
+    padding: 4px 11px;
+    background: var(--honey-light);
+    border: 1.5px solid var(--honey-deep);
+    color: var(--honey-ink);
+    border-radius: 9px;
     font-size: 11.5px;
-    font-weight: 600;
-  }
-
-  .target-item:hover .send-badge {
-    background: #6366f1;
-    color: #fff;
+    font-weight: 900;
   }
 
   .empty-list {
     text-align: center;
-    color: #64748b;
+    color: var(--paper-muted);
     font-size: 13px;
     margin-top: 40px;
   }
@@ -428,11 +421,8 @@
     justify-content: center;
     gap: 8px;
     margin: 40px 0;
-    color: #10b981;
+    color: var(--success-color);
     font-size: 14px;
-  }
-
-  .check-icon {
-    color: #10b981;
+    font-weight: 800;
   }
 </style>

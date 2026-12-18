@@ -103,9 +103,9 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 10px;
-    border-radius: var(--radius-md);
-    background: rgba(0, 0, 0, 0.22);
+    padding: 7px 10px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.1);
     min-width: 220px;
     max-width: 280px;
   }
@@ -113,22 +113,25 @@
   .play-btn {
     width: 34px;
     height: 34px;
-    border-radius: 50%;
-    border: none;
-    background: var(--accent-gradient);
-    color: #fff;
+    border-radius: 11px;
+    border: 1.5px solid var(--honey-deep);
+    background: var(--honey-light);
+    color: var(--honey-ink);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4);
-    transition: 0.2s transform, 0.2s filter;
+    box-shadow: 0 2px 0 var(--stamp-shadow-honey);
+    transition: transform var(--dur-fast) var(--ease-spring);
   }
 
   .play-btn:hover {
-    transform: scale(1.08);
-    filter: brightness(1.15);
+    transform: translateY(-2px);
+  }
+
+  .play-btn:active {
+    transform: scale(0.9);
   }
 
   .player-body {
@@ -146,42 +149,36 @@
 
   .progress-slider {
     width: 100%;
-    height: 4px;
+    height: 5px;
     -webkit-appearance: none;
     appearance: none;
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 4px;
+    background: rgba(255, 250, 240, 0.35);
+    border-radius: var(--radius-pill);
     outline: none;
     cursor: pointer;
-    transition: background 0.2s;
   }
 
   .progress-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    background: #a78bfa;
+    background: var(--honey-light);
+    border: 2px solid var(--paper-ink);
     cursor: pointer;
-    box-shadow: 0 0 6px rgba(167, 139, 250, 0.8);
-    transition: transform 0.15s;
-  }
-
-  .progress-slider:hover::-webkit-slider-thumb {
-    transform: scale(1.3);
-    background: #fff;
   }
 
   .time-meta {
     display: flex;
     justify-content: space-between;
-    font-size: 10px;
-    color: var(--text-dim);
-    font-family: monospace;
+    font-size: 10.5px;
+    opacity: 0.8;
+    font-family: var(--font-mono);
+    font-weight: 700;
   }
 
   .duration {
-    opacity: 0.8;
+    opacity: 0.85;
   }
 </style>

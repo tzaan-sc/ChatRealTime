@@ -225,8 +225,8 @@
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: rgba(8, 10, 20, 0.85);
-    backdrop-filter: blur(16px);
+    background: var(--overlay-scrim);
+    backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -238,16 +238,15 @@
     max-width: 960px;
     height: 85vh;
     max-height: 700px;
-    background: rgba(18, 22, 40, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 20px;
+    background: var(--paper-card);
+    border: 2px solid var(--paper-border-strong);
+    border-radius: var(--radius-bento);
     overflow: hidden;
     position: relative;
     display: flex;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 6px 0 var(--stamp-shadow);
   }
 
-  /* Màn hình Đổ chuông (Incoming / Outgoing) */
   .ringing-card {
     flex: 1;
     display: flex;
@@ -256,57 +255,69 @@
     justify-content: center;
     padding: 40px;
     text-align: center;
+    background: color-mix(in srgb, var(--pastel-honey) 16%, var(--paper-card));
   }
 
   .pulsing-avatar-wrap {
     position: relative;
-    width: 130px;
-    height: 130px;
-    margin-bottom: 24px;
+    width: 132px;
+    height: 132px;
+    margin-bottom: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
   .caller-avatar {
-    width: 110px;
-    height: 110px;
+    width: 112px;
+    height: 112px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid #a78bfa;
+    border: 3.5px solid var(--honey);
     position: relative;
     z-index: 2;
-    box-shadow: 0 8px 30px rgba(167, 139, 250, 0.4);
+    box-shadow: 0 4px 0 var(--stamp-shadow-honey);
   }
 
   .pulse-ring {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 2px solid #a78bfa;
+    border: 2.5px solid var(--honey);
     animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
   }
+
   .ring-2 {
     animation-delay: 0.6s;
   }
 
   @keyframes pulseRing {
-    0% { transform: scale(0.85); opacity: 0.8; }
-    80% { transform: scale(1.6); opacity: 0; }
-    100% { transform: scale(1.7); opacity: 0; }
+    0% {
+      transform: scale(0.85);
+      opacity: 0.85;
+    }
+    80% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.7);
+      opacity: 0;
+    }
   }
 
   .caller-name {
     font-size: 24px;
-    font-weight: 700;
-    color: #fff;
-    margin-bottom: 8px;
+    font-weight: 900;
+    color: var(--paper-ink);
+    margin-bottom: 6px;
   }
 
   .call-subtext {
     font-size: 15px;
-    color: #a78bfa;
-    margin-bottom: 40px;
+    font-weight: 700;
+    color: var(--accent-primary);
+    margin-bottom: 36px;
   }
 
   .ring-actions {
@@ -314,6 +325,7 @@
     align-items: center;
     gap: 36px;
   }
+
   .single-action {
     justify-content: center;
   }
@@ -327,40 +339,47 @@
     border: none;
     cursor: pointer;
     font-size: 13px;
-    color: #e2e8f0;
-    transition: transform 0.2s;
+    font-weight: 800;
+    color: var(--paper-ink);
+    transition: transform var(--dur-fast) var(--ease-spring);
   }
+
   .ring-btn:hover {
-    transform: scale(1.08);
+    transform: translateY(-3px);
+  }
+
+  .ring-btn:active {
+    transform: scale(0.92);
   }
 
   .accept-btn :global(svg) {
-    width: 58px;
-    height: 58px;
-    padding: 14px;
-    background: linear-gradient(135deg, #10b981, #059669);
-    border-radius: 50%;
-    color: #fff;
-    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+    width: 60px;
+    height: 60px;
+    padding: 15px;
+    background: var(--success-color);
+    border: 2px solid #2b6b35;
+    border-radius: 20px;
+    color: #fffaf0;
+    box-shadow: 0 4px 0 #2b6b35;
   }
 
   .decline-btn :global(svg) {
-    width: 58px;
-    height: 58px;
-    padding: 14px;
-    background: linear-gradient(135deg, #ef4444, #dc2626);
-    border-radius: 50%;
-    color: #fff;
-    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
+    width: 60px;
+    height: 60px;
+    padding: 15px;
+    background: var(--danger-color);
+    border: 2px solid var(--danger-deep);
+    border-radius: 20px;
+    color: #fffaf0;
+    box-shadow: 0 4px 0 var(--danger-deep);
   }
 
-  /* Màn hình Active Call */
   .active-call-layout {
     flex: 1;
     display: flex;
     flex-direction: column;
     position: relative;
-    background: #0b0f19;
+    background: #1c1f18;
   }
 
   .call-topbar {
@@ -376,27 +395,30 @@
   }
 
   .top-partner {
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(8px);
-    padding: 6px 14px;
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--paper-card);
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--paper-border-strong);
+    box-shadow: 0 3px 0 var(--stamp-shadow);
     display: flex;
     align-items: center;
     gap: 12px;
   }
+
   .partner-title {
     font-size: 14px;
-    font-weight: 600;
-    color: #fff;
+    font-weight: 900;
+    color: var(--paper-ink);
   }
+
   .call-timer {
-    font-family: monospace;
+    font-family: var(--font-mono);
     font-size: 13px;
-    color: #38bdf8;
-    background: rgba(56, 189, 248, 0.15);
-    padding: 2px 8px;
-    border-radius: 6px;
+    font-weight: 800;
+    color: var(--honey-ink);
+    background: var(--honey-light);
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
   }
 
   .main-video-area {
@@ -406,7 +428,7 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: #000;
+    background: #1c1f18;
   }
 
   .remote-video {
@@ -420,57 +442,57 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: 18px;
   }
+
   .audio-avatar {
     width: 120px;
     height: 120px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid #38bdf8;
-    box-shadow: 0 10px 40px rgba(56, 189, 248, 0.35);
-  }
-  .audio-label {
-    color: #94a3b8;
-    font-size: 14px;
-    letter-spacing: 0.5px;
+    border: 3.5px solid var(--honey-light);
   }
 
-  /* Picture in picture (Local Camera) */
+  .audio-label {
+    color: #fffaf0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
   .pip-container {
     position: absolute;
-    bottom: 84px;
+    bottom: 88px;
     right: 20px;
-    width: 180px;
-    height: 120px;
-    border-radius: 12px;
+    width: 184px;
+    height: 124px;
+    border-radius: 16px;
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    background: #1e293b;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    border: 2.5px solid var(--honey-light);
+    background: #262a21;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
     z-index: 15;
   }
+
   .local-video {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transform: scaleX(-1); /* Gương camera trước */
+    transform: scaleX(-1);
   }
 
   .cam-off-overlay {
     position: absolute;
     inset: 0;
-    background: #1e2238;
+    background: #262a21;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    color: #94a3b8;
+    color: #d6d0bd;
     font-size: 11px;
   }
 
-  /* Toolbar điều khiển */
   .call-controls-bar {
     position: absolute;
     bottom: 18px;
@@ -479,50 +501,62 @@
     z-index: 20;
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 8px 18px;
-    border-radius: 40px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    gap: 12px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--paper-card);
+    border: 2px solid var(--paper-border-strong);
+    box-shadow: 0 4px 0 var(--stamp-shadow);
   }
 
   .ctrl-btn {
     width: 44px;
     height: 44px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    border-radius: 14px;
+    border: 1.5px solid var(--paper-border-strong);
+    background: var(--paper-soft);
+    color: var(--paper-ink);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: 0.2s transform, 0.2s background;
+    box-shadow: 0 3px 0 var(--stamp-shadow);
+    transition: transform var(--dur-fast) var(--ease-spring);
   }
+
   .ctrl-btn:hover {
-    transform: scale(1.08);
-    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
   }
+
+  .ctrl-btn:active {
+    transform: scale(0.9);
+  }
+
   .ctrl-btn.active-off {
-    background: rgba(239, 68, 68, 0.25);
-    color: #f87171;
-    border: 1px solid rgba(239, 68, 68, 0.4);
+    background: color-mix(in srgb, var(--danger-color) 20%, var(--paper-card));
+    color: var(--danger-color);
+    border-color: var(--danger-color);
   }
+
   .ctrl-btn.active-screen {
-    background: rgba(56, 189, 248, 0.3);
-    color: #38bdf8;
-    border: 1px solid #38bdf8;
+    background: color-mix(in srgb, var(--pastel-sky) 35%, var(--paper-card));
+    color: var(--info-color);
+    border-color: var(--info-color);
   }
+
   .hangup-btn {
-    background: #ef4444;
-    color: #fff;
-  }
-  .hangup-btn:hover {
-    background: #dc2626;
+    background: var(--danger-color);
+    border-color: var(--danger-deep);
+    color: #fffaf0;
+    box-shadow: 0 3px 0 var(--danger-deep);
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 </style>

@@ -136,83 +136,85 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.7);
+    background: var(--overlay-scrim);
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 100;
+    z-index: 1000;
     backdrop-filter: blur(4px);
+    padding: 16px;
   }
 
   .modal-box {
-    width: 400px;
-    max-width: 90vw;
-    background: #0f172a;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 12px;
+    width: 410px;
+    max-width: 92vw;
+    background: var(--paper-card);
+    border: 2px solid var(--paper-border-strong);
+    border-radius: var(--radius-bento);
     display: flex;
     flex-direction: column;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 5px 0 var(--stamp-shadow);
+    animation: cozyPopIn 240ms var(--ease-spring);
   }
 
   .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 14px 18px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 15px 18px;
+    border-bottom: 1.5px solid var(--paper-border);
   }
 
   .title-wrap {
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-
-  .bell-icon {
-    color: #10b981;
+    color: var(--success-color);
   }
 
   .title-wrap h3 {
     margin: 0;
-    font-size: 16px;
-    color: #fff;
+    font-size: 16.5px;
+    color: var(--paper-ink);
   }
 
   .close-btn {
-    background: transparent;
-    border: none;
-    color: #94a3b8;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-muted);
     cursor: pointer;
-  }
-
-  .close-btn:hover {
-    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .modal-body {
-    padding: 16px;
+    padding: 16px 18px;
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
 
   .snippet-preview {
-    padding: 8px 10px;
-    background: rgba(255, 255, 255, 0.04);
-    border-radius: 6px;
-    border-left: 3px solid #10b981;
+    padding: 9px 11px;
+    background: color-mix(in srgb, var(--pastel-sage) 22%, var(--paper-card));
+    border-radius: 10px;
+    border-left: 3.5px solid var(--success-color);
   }
 
   .preview-label {
     font-size: 11px;
-    color: #94a3b8;
+    font-weight: 800;
+    color: var(--paper-muted);
   }
 
   .preview-text {
     margin: 2px 0 0;
     font-size: 13px;
-    color: #e2e8f0;
+    color: var(--paper-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -221,18 +223,20 @@
   .presets-row {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
+    gap: 7px;
   }
 
   .preset-btn {
-    padding: 6px 10px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #cbd5e1;
-    border-radius: 6px;
+    padding: 8px 10px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-ink);
+    border-radius: var(--radius-btn);
     font-size: 12px;
+    font-weight: 800;
     cursor: pointer;
-    transition: 0.15s;
+    box-shadow: 0 2px 0 var(--stamp-shadow);
+    transition: transform var(--dur-fast) var(--ease-spring), background-color 150ms ease;
   }
 
   .preset-btn.full-width {
@@ -240,9 +244,9 @@
   }
 
   .preset-btn:hover {
-    background: rgba(16, 185, 129, 0.2);
-    color: #34d399;
-    border-color: rgba(16, 185, 129, 0.4);
+    background: color-mix(in srgb, var(--pastel-sage) 28%, var(--paper-card));
+    border-color: var(--success-color);
+    transform: translateY(-1px);
   }
 
   .picker-group {
@@ -253,64 +257,65 @@
 
   .picker-group label {
     font-size: 12px;
-    color: #94a3b8;
+    font-weight: 800;
+    color: var(--paper-muted);
   }
 
   .datetime-input {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 6px;
-    color: #fff;
-    padding: 8px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border-strong);
+    border-radius: var(--radius-btn);
+    color: var(--paper-ink);
+    padding: 9px 12px;
     font-size: 13px;
+    font-weight: 700;
     outline: none;
-    color-scheme: dark;
   }
 
   .error-msg {
-    color: #ef4444;
+    color: var(--danger-color);
     font-size: 12px;
+    font-weight: 800;
   }
 
   .modal-footer {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    padding: 12px 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 18px 16px;
+    border-top: 1.5px solid var(--paper-border);
   }
 
   .btn-cancel {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #94a3b8;
-    padding: 6px 14px;
-    border-radius: 6px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border-strong);
+    color: var(--paper-ink);
+    padding: 8px 14px;
+    border-radius: var(--radius-btn);
     font-size: 13px;
+    font-weight: 800;
     cursor: pointer;
-  }
-
-  .btn-cancel:hover {
-    color: #fff;
+    box-shadow: 0 2px 0 var(--stamp-shadow);
   }
 
   .btn-confirm {
-    background: #10b981;
-    border: none;
-    color: #000;
-    font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 6px;
+    background: var(--accent-primary);
+    border: 1.5px solid var(--accent-deep);
+    color: #fffaf0;
+    font-weight: 900;
+    padding: 8px 16px;
+    border-radius: var(--radius-btn);
     font-size: 13px;
     display: flex;
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    transition: 0.15s;
+    box-shadow: 0 3px 0 var(--stamp-shadow-accent);
   }
 
-  .btn-confirm:hover {
-    background: #059669;
+  .btn-confirm:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--stamp-shadow-accent);
   }
 
   .btn-confirm:disabled {

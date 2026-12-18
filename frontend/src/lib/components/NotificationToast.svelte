@@ -60,8 +60,8 @@
 <style>
   .toast-container {
     position: fixed;
-    top: 20px;
-    right: 20px;
+    top: 18px;
+    right: 18px;
     z-index: 9999;
     display: flex;
     flex-direction: column;
@@ -75,29 +75,28 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    min-width: 320px;
-    max-width: 420px;
+    min-width: 310px;
+    max-width: 410px;
     padding: 12px 14px;
-    border-radius: 14px;
+    border-radius: var(--radius-card);
     overflow: hidden;
-    animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    animation: toastSlideIn 320ms var(--ease-spring);
   }
 
   .glass-toast {
-    background: rgba(17, 24, 39, 0.92);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(139, 92, 246, 0.25);
+    background: var(--paper-card);
+    border: 2px solid var(--paper-border-strong);
+    box-shadow: 0 4px 0 var(--stamp-shadow);
   }
 
   .glass-toast:hover {
-    border-color: rgba(139, 92, 246, 0.5);
+    border-color: var(--honey);
   }
 
   @keyframes toastSlideIn {
     from {
       opacity: 0;
-      transform: translateX(60px) scale(0.95);
+      transform: translateX(48px) scale(0.94);
     }
     to {
       opacity: 1;
@@ -112,20 +111,21 @@
   .toast-avatar {
     width: 38px;
     height: 38px;
-    border-radius: 50%;
+    border-radius: 12px;
     object-fit: cover;
-    border: 2px solid var(--accent-primary);
+    border: 2px solid var(--honey);
   }
 
   .toast-avatar-fallback {
     width: 38px;
     height: 38px;
-    border-radius: 50%;
-    background: rgba(139, 92, 246, 0.2);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--pastel-honey) 28%, var(--paper-card));
+    border: 1.5px solid var(--honey-deep);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--accent-primary);
+    color: var(--honey-ink);
   }
 
   .toast-body {
@@ -143,16 +143,16 @@
 
   .toast-title {
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: 900;
     color: var(--accent-primary);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.04em;
   }
 
   .toast-sender {
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: var(--text-main);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--paper-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -160,7 +160,7 @@
 
   .toast-content {
     font-size: 0.8rem;
-    color: var(--text-muted);
+    color: var(--paper-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -178,48 +178,51 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    border: none;
-    background: var(--accent-gradient);
-    color: #fff;
+    padding: 6px 11px;
+    border-radius: 10px;
+    border: 1.5px solid var(--accent-deep);
+    background: var(--accent-primary);
+    color: #fffaf0;
     font-size: 0.76rem;
-    font-weight: 600;
+    font-weight: 800;
     cursor: pointer;
-    transition: all 0.2s;
+    box-shadow: 0 2px 0 var(--stamp-shadow-accent);
+    transition: transform var(--dur-fast) var(--ease-spring);
   }
 
   .toast-action-btn:hover {
-    opacity: 0.9;
     transform: translateY(-1px);
+  }
+
+  .toast-action-btn:active {
+    transform: translateY(1px);
   }
 
   .toast-close-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text-muted);
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    border: 1.5px solid var(--paper-border);
+    background: var(--paper-soft);
+    color: var(--paper-muted);
     cursor: pointer;
-    transition: all 0.2s;
   }
 
   .toast-close-btn:hover {
-    background: rgba(255, 255, 255, 0.18);
-    color: var(--text-main);
+    color: var(--paper-ink);
+    border-color: var(--honey);
   }
 
   .toast-progress-bar {
     position: absolute;
     bottom: 0;
     left: 0;
-    height: 2.5px;
+    height: 3.5px;
     width: 100%;
-    background: var(--accent-gradient);
+    background: var(--honey);
     animation: toastProgress 4.5s linear forwards;
   }
 

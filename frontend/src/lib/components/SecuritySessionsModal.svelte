@@ -1,7 +1,16 @@
 <script>
-  import { onMount } from 'svelte';
   import { apiRequest } from '../services/api';
-  import { ShieldAlert, Laptop, Smartphone, Globe, LogOut, CheckCircle2, AlertTriangle, RefreshCw, X } from 'lucide-svelte';
+  import {
+    ShieldAlert,
+    Laptop,
+    Smartphone,
+    Globe,
+    LogOut,
+    CheckCircle2,
+    AlertTriangle,
+    RefreshCw,
+    X
+  } from 'lucide-svelte';
 
   export let isOpen = false;
   export let onClose = () => {};
@@ -50,98 +59,84 @@
 </script>
 
 {#if isOpen}
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fadeIn">
-    <!-- Modal Card -->
-    <div class="relative w-full max-w-2xl bg-slate-900/95 border border-slate-700/80 rounded-2xl shadow-2xl shadow-cyan-500/10 overflow-hidden flex flex-col max-h-[90vh]">
-      
-      <!-- Modal Header -->
-      <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/50">
-        <div class="flex items-center gap-3">
-          <div class="p-2.5 bg-gradient-to-tr from-amber-500/20 to-cyan-500/20 rounded-xl border border-amber-500/30 text-amber-400">
-            <ShieldAlert size={24} />
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="sec-backdrop" on:click|self={onClose}>
+    <div class="sec-card paper-card">
+      <!-- Header -->
+      <div class="sec-header">
+        <div class="sec-header-left">
+          <div class="sec-icon-box">
+            <ShieldAlert size={22} />
           </div>
           <div>
-            <h2 class="text-xl font-bold text-white tracking-wide flex items-center gap-2">
-              Bảo Mật Phiên & Thiết Bị Đăng Nhập
-              <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-medium">SSO & Rotation</span>
+            <h2 class="sec-title">
+              Bảo mật phiên & Thiết bị.
+              <span class="sec-pill">SSO & Rotation</span>
             </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Giám sát các phiên làm việc, cảnh báo thiết bị lạ và thu hồi quyền truy cập</p>
+            <p class="sec-sub">Giám sát các phiên làm việc, cảnh báo thiết bị lạ và thu hồi quyền truy cập</p>
           </div>
         </div>
-        <button 
-          on:click={onClose}
-          class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors"
-          title="Đóng"
-        >
-          <X size={20} />
+        <button type="button" on:click={onClose} class="cozy-icon-btn" title="Đóng">
+          <X size={18} />
         </button>
       </div>
 
-      <!-- Modal Body -->
-      <div class="p-6 overflow-y-auto space-y-6 custom-scrollbar">
+      <!-- Body -->
+      <div class="sec-body">
         {#if error}
-          <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-center gap-2.5">
-            <AlertTriangle size={18} class="shrink-0 text-red-400" />
+          <div class="sec-alert error">
+            <AlertTriangle size={17} />
             <span>{error}</span>
           </div>
         {/if}
 
         {#if successMsg}
-          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm flex items-center gap-2.5">
-            <CheckCircle2 size={18} class="shrink-0 text-emerald-400" />
+          <div class="sec-alert success">
+            <CheckCircle2 size={17} />
             <span>{successMsg}</span>
           </div>
         {/if}
 
         <!-- Section 1: Thiết bị đang đăng nhập -->
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-              <Laptop size={16} class="text-cyan-400" />
-              Các phiên đang hoạt động ({devices.length})
+        <div class="sec-section">
+          <div class="sec-section-head">
+            <h3>
+              <Laptop size={16} />
+              <span>Các phiên đang hoạt động ({devices.length})</span>
             </h3>
-            <button
-              on:click={loadSecurityData}
-              disabled={loading}
-              class="text-xs text-slate-400 hover:text-cyan-400 flex items-center gap-1 transition-colors disabled:opacity-50"
-            >
-              <RefreshCw size={13} class={loading ? 'animate-spin' : ''} />
-              Làm mới
+            <button type="button" class="refresh-btn" on:click={loadSecurityData} disabled={loading}>
+              <RefreshCw size={13} class={loading ? 'spin-icon' : ''} />
+              <span>Làm mới</span>
             </button>
           </div>
 
-          <div class="space-y-2.5">
+          <div class="sec-list">
             {#if devices.length === 0 && !loading}
-              <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-800 text-center text-slate-400 text-sm">
-                Chỉ có phiên hiện tại được lưu trữ.
-              </div>
+              <div class="sec-empty">Chỉ có phiên hiện tại được lưu trữ.</div>
             {/if}
 
             {#each devices as dev}
-              <div class="p-4 rounded-xl bg-slate-800/50 border {dev.is_current ? 'border-cyan-500/40 bg-cyan-950/20' : 'border-slate-800'} flex items-center justify-between gap-4 transition-all">
-                <div class="flex items-center gap-3.5">
-                  <div class="p-2.5 rounded-lg {dev.is_current ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-700/50 text-slate-400'}">
-                    {#if dev.device_name?.toLowerCase().includes('iphone') || dev.device_name?.toLowerCase().includes('android')}
-                      <Smartphone size={20} />
-                    {:else}
-                      <Laptop size={20} />
+              <div class="device-row" class:current={dev.is_current}>
+                <div class="device-icon" class:current={dev.is_current}>
+                  {#if dev.device_name?.toLowerCase().includes('iphone') || dev.device_name?.toLowerCase().includes('android')}
+                    <Smartphone size={20} />
+                  {:else}
+                    <Laptop size={20} />
+                  {/if}
+                </div>
+                <div class="device-info">
+                  <div class="device-name-line">
+                    <span class="device-name">{dev.device_name || 'Thiết bị không xác định'}</span>
+                    {#if dev.is_current}
+                      <span class="current-pill">Phiên hiện tại</span>
                     {/if}
                   </div>
-                  <div>
-                    <div class="flex items-center gap-2">
-                      <span class="text-sm font-semibold text-white">{dev.device_name || 'Thiết bị không xác định'}</span>
-                      {#if dev.is_current}
-                        <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                          Phiên hiện tại
-                        </span>
-                      {/if}
-                    </div>
-                    <div class="flex items-center gap-2 text-xs text-slate-400 mt-1">
-                      <Globe size={13} class="text-slate-500" />
-                      <span>{dev.location || dev.ip_address}</span>
-                      <span class="text-slate-600">•</span>
-                      <span>Hoạt động: {new Date(dev.last_active).toLocaleString('vi-VN')}</span>
-                    </div>
+                  <div class="device-meta">
+                    <Globe size={13} />
+                    <span>{dev.location || dev.ip_address}</span>
+                    <span>•</span>
+                    <span>Hoạt động: {new Date(dev.last_active).toLocaleString('vi-VN')}</span>
                   </div>
                 </div>
               </div>
@@ -149,40 +144,43 @@
           </div>
 
           {#if devices.length > 1}
-            <div class="mt-3 text-right">
+            <div class="revoke-row">
               <button
+                type="button"
+                class="stamp-btn stamp-btn-honey revoke-btn"
                 on:click={handleRevokeOthers}
                 disabled={loading}
-                class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl transition-all disabled:opacity-50"
               >
                 <LogOut size={14} />
-                Đăng xuất khỏi tất cả thiết bị khác
+                <span>Đăng xuất khỏi tất cả thiết bị khác</span>
               </button>
             </div>
           {/if}
         </div>
 
-        <!-- Section 2: Lịch sử cảnh báo an ninh -->
-        <div>
-          <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
-            <AlertTriangle size={16} class="text-amber-400" />
-            Lịch sử cảnh báo thiết bị lạ ({alerts.length})
-          </h3>
+        <!-- Section 2: Lịch sử cảnh báo -->
+        <div class="sec-section">
+          <div class="sec-section-head">
+            <h3>
+              <AlertTriangle size={16} />
+              <span>Lịch sử cảnh báo thiết bị lạ ({alerts.length})</span>
+            </h3>
+          </div>
 
-          <div class="space-y-2">
+          <div class="sec-list">
             {#if alerts.length === 0}
-              <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-800 text-center text-slate-400 text-sm flex items-center justify-center gap-2">
-                <CheckCircle2 size={16} class="text-emerald-400" />
-                Tài khoản an toàn. Chưa ghi nhận cảnh báo đăng nhập bất thường nào.
+              <div class="sec-safe-box">
+                <CheckCircle2 size={16} />
+                <span>Tài khoản an toàn. Chưa ghi nhận cảnh báo đăng nhập bất thường nào.</span>
               </div>
             {/if}
 
             {#each alerts as a}
-              <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start gap-3">
-                <ShieldAlert size={18} class="shrink-0 text-amber-400 mt-0.5" />
-                <div class="flex-1">
-                  <p class="font-medium text-amber-300">{a.message}</p>
-                  <p class="text-slate-400 mt-1">
+              <div class="alert-item">
+                <ShieldAlert size={17} />
+                <div>
+                  <p class="alert-msg">{a.message}</p>
+                  <p class="alert-meta">
                     Thời gian: {new Date(a.created_at).toLocaleString('vi-VN')} • IP: {a.ip_address}
                   </p>
                 </div>
@@ -191,51 +189,351 @@
           </div>
         </div>
 
-        <!-- Section 3: Giải thích tính năng bảo vệ -->
-        <div class="p-4 rounded-xl bg-slate-800/30 border border-slate-800 text-xs text-slate-400 space-y-2">
-          <p class="font-semibold text-slate-300 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-            Cơ chế bảo mật nâng cao đang kích hoạt:
-          </p>
-          <ul class="list-disc pl-4 space-y-1 text-slate-400">
-            <li><strong class="text-slate-300">Refresh Token Rotation:</strong> Mỗi phiên được cấp Refresh Token dùng 1 lần, tự động thu hồi khi phát hiện tái sử dụng.</li>
-            <li><strong class="text-slate-300">Cloudflare & Rate Limiting:</strong> Tự động chặn IP gửi request quá tần suất cho phép để chống tấn công brute-force.</li>
-            <li><strong class="text-slate-300">Cảnh báo thiết bị lạ:</strong> Hệ thống tự động gửi email thông báo khi phát hiện đăng nhập từ IP hoặc trình duyệt mới lạ.</li>
+        <!-- Section 3: Giải thích cơ chế bảo mật -->
+        <div class="sec-note-box">
+          <p class="note-title">🛡️ Cơ chế bảo mật nâng cao đang kích hoạt:</p>
+          <ul>
+            <li><strong>Refresh Token Rotation:</strong> Mỗi phiên được cấp Refresh Token dùng 1 lần, tự động thu hồi khi phát hiện tái sử dụng.</li>
+            <li><strong>Cloudflare & Rate Limiting:</strong> Tự động chặn IP gửi request quá tần suất cho phép để chống tấn công brute-force.</li>
+            <li><strong>Cảnh báo thiết bị lạ:</strong> Hệ thống tự động gửi email thông báo khi phát hiện đăng nhập từ IP hoặc trình duyệt mới lạ.</li>
           </ul>
         </div>
-
       </div>
 
-      <!-- Modal Footer -->
-      <div class="px-6 py-4 border-t border-slate-800 bg-slate-900/50 flex justify-end">
-        <button
-          on:click={onClose}
-          class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-colors"
-        >
+      <!-- Footer -->
+      <div class="sec-footer">
+        <button type="button" on:click={onClose} class="stamp-btn stamp-btn-paper close-footer-btn">
           Đóng
         </button>
       </div>
-
     </div>
   </div>
 {/if}
 
 <style>
-  @keyframes fadeIn {
-    from { opacity: 0; transform: scale(0.97); }
-    to { opacity: 1; transform: scale(1); }
+  .sec-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: var(--overlay-scrim);
+    backdrop-filter: blur(4px);
   }
-  .animate-fadeIn {
-    animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  .sec-card {
+    width: 100%;
+    max-width: 660px;
+    max-height: 88vh;
+    border-radius: var(--radius-bento);
+    border: 2px solid var(--paper-border-strong);
+    box-shadow: 0 5px 0 var(--stamp-shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: cozyPopIn 240ms var(--ease-spring);
   }
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
+
+  .sec-header {
+    padding: 18px 22px;
+    border-bottom: 1.5px solid var(--paper-border);
+    background: var(--paper-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
+
+  .sec-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(100, 116, 139, 0.4);
-    border-radius: 9999px;
+
+  .sec-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--honey-light);
+    border: 1.5px solid var(--honey-deep);
+    color: var(--honey-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sec-title {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--paper-ink);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .sec-pill {
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--pastel-sky) 28%, var(--paper-card));
+    border: 1px solid color-mix(in srgb, var(--pastel-sky) 65%, var(--paper-border));
+    color: var(--paper-ink);
+  }
+
+  .sec-sub {
+    font-size: 12px;
+    color: var(--paper-muted);
+    margin: 3px 0 0;
+  }
+
+  .sec-body {
+    padding: 20px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sec-alert {
+    padding: 11px 14px;
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .sec-alert.error {
+    background: color-mix(in srgb, var(--danger-color) 14%, var(--paper-card));
+    border: 1.5px solid color-mix(in srgb, var(--danger-color) 42%, var(--paper-border));
+    color: var(--danger-deep);
+  }
+
+  .sec-alert.success {
+    background: color-mix(in srgb, var(--pastel-sage) 28%, var(--paper-card));
+    border: 1.5px solid var(--success-color);
+    color: var(--paper-ink);
+  }
+
+  .sec-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sec-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sec-section-head h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--paper-muted);
+    margin: 0;
+  }
+
+  .refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-ink);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  :global(.spin-icon) {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .sec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sec-empty,
+  .sec-safe-box {
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-muted);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .sec-safe-box {
+    background: color-mix(in srgb, var(--pastel-sage) 20%, var(--paper-card));
+    color: var(--paper-ink);
+  }
+
+  .device-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+  }
+
+  .device-row.current {
+    background: color-mix(in srgb, var(--pastel-sky) 20%, var(--paper-card));
+    border-color: var(--info-color);
+  }
+
+  .device-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--paper-card);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .device-icon.current {
+    background: var(--nav-bg);
+    color: var(--nav-text);
+    border-color: var(--nav-bg-deep);
+  }
+
+  .device-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .device-name-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .device-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--paper-ink);
+  }
+
+  .current-pill {
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--pastel-sage) 42%, var(--paper-card));
+    color: var(--paper-ink);
+  }
+
+  .device-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--paper-muted);
+    flex-wrap: wrap;
+  }
+
+  .revoke-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 4px;
+  }
+
+  .revoke-btn {
+    padding: 8px 14px;
+    font-size: 12.5px;
+  }
+
+  .alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--pastel-honey) 24%, var(--paper-card));
+    border: 1.5px solid var(--honey);
+    color: var(--paper-ink);
+    font-size: 12.5px;
+  }
+
+  .alert-msg {
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .alert-meta {
+    margin: 3px 0 0;
+    font-size: 11.5px;
+    color: var(--paper-muted);
+  }
+
+  .sec-note-box {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--paper-soft);
+    border: 1.5px dashed var(--paper-border-strong);
+    font-size: 12.5px;
+    color: var(--paper-muted);
+  }
+
+  .note-title {
+    font-weight: 900;
+    color: var(--paper-ink);
+    margin: 0 0 8px;
+  }
+
+  .sec-note-box ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    line-height: 1.45;
+  }
+
+  .sec-footer {
+    padding: 14px 22px;
+    border-top: 1.5px solid var(--paper-border);
+    background: var(--paper-soft);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .close-footer-btn {
+    padding: 8px 20px;
+    font-size: 13px;
   }
 </style>

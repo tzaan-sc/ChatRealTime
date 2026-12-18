@@ -5,6 +5,7 @@
     selectConversation,
     userGroups,
     activeGroup,
+    activeChannel,
     selectGroup,
     userDirectory,
     onlineUsers,
@@ -19,9 +20,13 @@
   import { requestNotificationPermission, getNotificationPermission } from '../services/notification';
   import { apiRequest } from '../services/api';
   import {
+    sidebarCollapsed,
+    toggleSidebarCollapsed,
+    mobileSidebarOpen
+  } from '../stores/theme';
+  import {
     MessageSquarePlus,
     Users,
-    UserPlus,
     LogOut,
     Search,
     MessageSquare,
@@ -33,14 +38,20 @@
     Bookmark,
     Link2,
     ShieldCheck,
-    ShieldAlert
+    ShieldAlert,
+    PanelLeftClose,
+    PanelLeftOpen,
+    Home,
+    X
   } from 'lucide-svelte';
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount } from 'svelte';
   import CreateGroupModal from './CreateGroupModal.svelte';
   import InviteJoinModal from './InviteJoinModal.svelte';
   import SocialAccountsModal from './SocialAccountsModal.svelte';
   import EmailVerificationModal from './EmailVerificationModal.svelte';
   import SecuritySessionsModal from './SecuritySessionsModal.svelte';
+  import MascotCat from './MascotCat.svelte';
+  import ThemeSwitcher from './ThemeSwitcher.svelte';
 
   let showUsersModal = false;
   let showCreateGroupModal = false;
@@ -57,6 +68,28 @@
   // Tính tổng số tin nhắn chưa đọc
   $: totalDirectUnread = $conversations.reduce((sum, item) => sum + (item.unread_count || 0), 0);
   $: totalGroupUnread = Object.values($groupUnreadCounts).reduce((sum, count) => sum + (count || 0), 0);
+
+  function goHomeDashboard() {
+    activeConversation.set(null);
+    activeGroup.set(null);
+    activeChannel.set(null);
+    mobileSidebarOpen.set(false);
+  }
+
+  function handleSelectConversation(item) {
+    selectConversation(item);
+    mobileSidebarOpen.set(false);
+  }
+
+  function handleSelectGroup(group) {
+    selectGroup(group);
+    mobileSidebarOpen.set(false);
+  }
+
+  function handleOpenSaved() {
+    openSavedMessages();
+    mobileSidebarOpen.set(false);
+  }
 
   async function toggleSound() {
     const isEnabled = $notificationSettings.soundEnabled;
@@ -131,55 +164,129 @@
     };
     selectConversation(newConv);
     showUsersModal = false;
+    mobileSidebarOpen.set(false);
   }
 </script>
 
-<aside class="sidebar glass-card">
-  <!-- User Profile Header -->
-  <div class="sidebar-header">
-    <div class="user-info">
-      <img src={$currentUser?.avatar_url} alt="avatar" class="my-avatar" />
-      <div>
-        <h4>{$currentUser?.display_name || $currentUser?.username}</h4>
-        <span class="online-tag">● Trực tuyến</span>
-      </div>
-    </div>
-    <div class="header-actions">
+<!-- Mobile Backdrop Scrim -->
+{#if $mobileSidebarOpen}
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="mobile-sidebar-scrim" on:click={() => mobileSidebarOpen.set(false)}></div>
+{/if}
+
+<aside
+  class="sidebar"
+  class:collapsed={$sidebarCollapsed}
+  class:mobile-open={$mobileSidebarOpen}
+>
+  <!-- Deep Contrasting Brand Navigation Strip (Matcha Olive / Lavender / etc.) -->
+  <div class="sidebar-nav-brand">
+    <button
+      type="button"
+      class="brand-home-btn"
+      on:click={goHomeDashboard}
+      title="Về Bảng tổng quan Hôm nay."
+    >
+      <MascotCat pose="logo" size={34} />
+      {#if !$sidebarCollapsed}
+        <span class="brand-title">MochiChat.</span>
+      {/if}
+    </button>
+
+    <div class="nav-brand-controls">
       <button
-        class="icon-btn"
-        class:muted={!$notificationSettings.soundEnabled}
-        title={$notificationSettings.soundEnabled ? 'Chuông thông báo: BẬT (Bấm để tắt)' : 'Chuông thông báo: TẮT (Bấm để bật)'}
-        on:click={toggleSound}
+        type="button"
+        class="nav-square-btn desktop-collapse-btn"
+        on:click={toggleSidebarCollapsed}
+        title={$sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+        aria-label="Thu gọn hoặc mở rộng thanh bên"
       >
-        {#if $notificationSettings.soundEnabled}
-          <Bell size={18} />
+        {#if $sidebarCollapsed}
+          <PanelLeftOpen size={16} />
         {:else}
-          <BellOff size={18} style="color: #ef4444;" />
+          <PanelLeftClose size={16} />
         {/if}
       </button>
-      <button class="icon-btn" title="Liên kết tài khoản mạng xã hội (OAuth)" on:click={() => (showSocialModal = true)}>
-        <ShieldCheck size={19} />
-      </button>
-      <button class="icon-btn" title="Bảo mật phiên & Thiết bị đăng nhập" on:click={() => (showSecurityModal = true)}>
-        <ShieldAlert size={19} />
-      </button>
-      <button class="icon-btn" title="Tham gia nhóm bằng liên kết mời" on:click={() => (showInviteJoinModal = true)}>
-        <Link2 size={19} />
-      </button>
-      <button class="icon-btn" title="Tạo nhóm trò chuyện mới" on:click={() => (showCreateGroupModal = true)}>
-        <Users size={19} />
-      </button>
-      <button class="icon-btn" title="Nhắn tin cá nhân mới" on:click={openNewChatModal}>
-        <MessageSquarePlus size={20} />
-      </button>
-      <button class="icon-btn" title="Đăng xuất" on:click={logout}>
-        <LogOut size={19} />
+
+      <button
+        type="button"
+        class="nav-square-btn mobile-close-btn"
+        on:click={() => mobileSidebarOpen.set(false)}
+        title="Đóng menu"
+      >
+        <X size={16} />
       </button>
     </div>
   </div>
 
+  <!-- User Profile & Quick Action Header -->
+  <div class="sidebar-header">
+    <div class="user-info" title={$currentUser?.display_name || $currentUser?.username}>
+      <img src={$currentUser?.avatar_url} alt="avatar" class="my-avatar" />
+      {#if !$sidebarCollapsed}
+        <div class="user-text">
+          <h4>{$currentUser?.display_name || $currentUser?.username}</h4>
+          <span class="online-tag">● Trực tuyến</span>
+        </div>
+      {/if}
+    </div>
+
+    {#if !$sidebarCollapsed}
+      <div class="header-actions">
+        <button
+          class="icon-btn"
+          class:active-home={!$activeConversation && !$activeGroup}
+          title="Bảng tổng quan Hôm nay."
+          on:click={goHomeDashboard}
+        >
+          <Home size={16} />
+        </button>
+        <button
+          class="icon-btn"
+          class:muted={!$notificationSettings.soundEnabled}
+          title={$notificationSettings.soundEnabled ? 'Chuông thông báo: BẬT (Bấm để tắt)' : 'Chuông thông báo: TẮT (Bấm để bật)'}
+          on:click={toggleSound}
+        >
+          {#if $notificationSettings.soundEnabled}
+            <Bell size={16} />
+          {:else}
+            <BellOff size={16} />
+          {/if}
+        </button>
+        <button class="icon-btn" title="Liên kết tài khoản mạng xã hội (OAuth)" on:click={() => (showSocialModal = true)}>
+          <ShieldCheck size={16} />
+        </button>
+        <button class="icon-btn" title="Bảo mật phiên & Thiết bị đăng nhập" on:click={() => (showSecurityModal = true)}>
+          <ShieldAlert size={16} />
+        </button>
+        <button class="icon-btn" title="Tham gia nhóm bằng liên kết mời" on:click={() => (showInviteJoinModal = true)}>
+          <Link2 size={16} />
+        </button>
+        <button class="icon-btn" title="Tạo nhóm trò chuyện mới" on:click={() => (showCreateGroupModal = true)}>
+          <Users size={16} />
+        </button>
+        <button class="icon-btn primary-icon" title="Nhắn tin cá nhân mới" on:click={openNewChatModal}>
+          <MessageSquarePlus size={16} />
+        </button>
+        <button class="icon-btn danger-icon" title="Đăng xuất" on:click={logout}>
+          <LogOut size={16} />
+        </button>
+      </div>
+    {:else}
+      <div class="collapsed-actions">
+        <button class="icon-btn primary-icon" title="Nhắn tin cá nhân mới" on:click={openNewChatModal}>
+          <MessageSquarePlus size={16} />
+        </button>
+        <button class="icon-btn" title="Tạo nhóm trò chuyện mới" on:click={() => (showCreateGroupModal = true)}>
+          <Users size={16} />
+        </button>
+      </div>
+    {/if}
+  </div>
+
   <!-- Banner cảnh báo chưa xác thực Email -->
-  {#if $currentUser && !$currentUser.email_verified}
+  {#if $currentUser && !$currentUser.email_verified && !$sidebarCollapsed}
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="unverified-banner" on:click={() => (showEmailVerifyModal = true)} role="button" tabindex="0">
@@ -188,41 +295,43 @@
     </div>
   {/if}
 
-  <!-- Search Bar -->
-  <div class="search-box">
-    <Search size={16} class="search-icon" />
-    <input
-      type="text"
-      placeholder={activeTab === 'direct' ? 'Tìm bạn bè...' : 'Tìm nhóm trò chuyện...'}
-      bind:value={searchQuery}
-    />
-  </div>
+  {#if !$sidebarCollapsed}
+    <!-- Search Bar -->
+    <div class="search-box">
+      <Search size={15} class="search-icon" />
+      <input
+        type="text"
+        placeholder={activeTab === 'direct' ? 'Tìm bạn bè...' : 'Tìm nhóm trò chuyện...'}
+        bind:value={searchQuery}
+      />
+    </div>
 
-  <!-- Tab Switcher (Cá nhân / Nhóm) -->
-  <div class="sidebar-tabs">
-    <button
-      class="tab-btn"
-      class:active={activeTab === 'direct'}
-      on:click={() => (activeTab = 'direct')}
-    >
-      <MessageSquare size={15} />
-      <span>Cá nhân ({$conversations.length})</span>
-      {#if totalDirectUnread > 0}
-        <span class="tab-badge">{totalDirectUnread > 99 ? '99+' : totalDirectUnread}</span>
-      {/if}
-    </button>
-    <button
-      class="tab-btn"
-      class:active={activeTab === 'groups'}
-      on:click={() => (activeTab = 'groups')}
-    >
-      <Users size={15} />
-      <span>Nhóm ({$userGroups.length})</span>
-      {#if totalGroupUnread > 0}
-        <span class="tab-badge">{totalGroupUnread > 99 ? '99+' : totalGroupUnread}</span>
-      {/if}
-    </button>
-  </div>
+    <!-- Tab Switcher (Cá nhân / Nhóm) -->
+    <div class="sidebar-tabs">
+      <button
+        class="tab-btn"
+        class:active={activeTab === 'direct'}
+        on:click={() => (activeTab = 'direct')}
+      >
+        <MessageSquare size={14} />
+        <span>Cá nhân ({$conversations.length})</span>
+        {#if totalDirectUnread > 0}
+          <span class="tab-badge">{totalDirectUnread > 99 ? '99+' : totalDirectUnread}</span>
+        {/if}
+      </button>
+      <button
+        class="tab-btn"
+        class:active={activeTab === 'groups'}
+        on:click={() => (activeTab = 'groups')}
+      >
+        <Users size={14} />
+        <span>Nhóm ({$userGroups.length})</span>
+        {#if totalGroupUnread > 0}
+          <span class="tab-badge">{totalGroupUnread > 99 ? '99+' : totalGroupUnread}</span>
+        {/if}
+      </button>
+    </div>
+  {/if}
 
   <!-- List View -->
   <div class="conversation-list">
@@ -234,28 +343,32 @@
         class:active={$activeConversation?.is_saved}
         role="button"
         tabindex="0"
-        on:click={openSavedMessages}
+        on:click={handleOpenSaved}
         title="Hộp thư lưu trữ cá nhân & Ghi chú đám mây"
       >
         <div class="avatar-container saved-avatar-wrap">
-          <Bookmark size={18} class="saved-icon" />
+          <Bookmark size={18} />
         </div>
-        <div class="content">
-          <div class="top-line">
-            <span class="name saved-name">Tin nhắn đã lưu</span>
-            <span class="time">Cloud</span>
+        {#if !$sidebarCollapsed}
+          <div class="content">
+            <div class="top-line">
+              <span class="name saved-name">Tin nhắn đã lưu</span>
+              <span class="time">Cloud</span>
+            </div>
+            <div class="bottom-line">
+              <p class="snippet saved-snippet">Ghi chú & Lưu trữ cá nhân</p>
+            </div>
           </div>
-          <div class="bottom-line">
-            <p class="snippet saved-snippet">Ghi chú & Lưu trữ cá nhân</p>
-          </div>
-        </div>
+        {/if}
       </div>
 
       <!-- Danh sách Chat 1-1 -->
       {#if filteredConversations.length === 0}
-        <div class="empty-state">
-          {searchQuery.trim() ? 'Không tìm thấy cuộc trò chuyện phù hợp' : 'Chưa có cuộc trò chuyện nào. Bấm nút dấu cộng để bắt đầu nhắn tin!'}
-        </div>
+        {#if !$sidebarCollapsed}
+          <div class="empty-state">
+            {searchQuery.trim() ? 'Không tìm thấy cuộc trò chuyện phù hợp' : 'Chưa có cuộc trò chuyện nào. Bấm nút dấu cộng để bắt đầu nhắn tin!'}
+          </div>
+        {/if}
       {:else}
         {#each filteredConversations as item}
           {@const draftText = $drafts[item.conversation?.custom_id]}
@@ -264,46 +377,53 @@
             class:active={$activeConversation?.conversation?.custom_id === item.conversation.custom_id}
             role="button"
             tabindex="0"
-            on:click={() => selectConversation(item)}
-            on:keydown={(e) => e.key === 'Enter' && selectConversation(item)}
+            title={item.other_user.display_name || item.other_user.username}
+            on:click={() => handleSelectConversation(item)}
+            on:keydown={(e) => e.key === 'Enter' && handleSelectConversation(item)}
             on:contextmenu={(e) => { e.preventDefault(); toggleContextMenu(item.conversation.custom_id, e); }}
           >
             <div class="avatar-container">
               <img src={item.other_user.avatar_url} alt="avatar" class="avatar" />
               <span class="user-status-dot" class:online={$onlineUsers.has(item.other_user.id)}></span>
-            </div>
-            <div class="content">
-              <div class="top-line">
-                <span class="name">{item.other_user.display_name || item.other_user.username}</span>
-                <span class="time">
-                  {item.conversation.last_message_at ? new Date(item.conversation.last_message_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                </span>
-              </div>
-              <div class="bottom-line">
-                <p class="snippet">
-                  {#if draftText}
-                    <span class="draft-tag">[Bản nháp]</span> {draftText}
-                  {:else}
-                    {item.conversation.last_message || 'Bắt đầu cuộc trò chuyện'}
-                  {/if}
-                </p>
-                <div class="badge-and-menu">
-                  {#if item.unread_count > 0}
-                    <span class="unread-badge animate-pulse">{item.unread_count > 99 ? '99+' : item.unread_count}</span>
-                  {/if}
-                  <button
-                    class="item-more-btn"
-                    title="Tùy chọn"
-                    on:click={(e) => toggleContextMenu(item.conversation.custom_id, e)}
-                  >
-                    <MoreVertical size={14} />
-                  </button>
-                </div>
-              </div>
+              {#if $sidebarCollapsed && item.unread_count > 0}
+                <span class="mini-unread-dot">{item.unread_count > 9 ? '9+' : item.unread_count}</span>
+              {/if}
             </div>
 
+            {#if !$sidebarCollapsed}
+              <div class="content">
+                <div class="top-line">
+                  <span class="name">{item.other_user.display_name || item.other_user.username}</span>
+                  <span class="time">
+                    {item.conversation.last_message_at ? new Date(item.conversation.last_message_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                  </span>
+                </div>
+                <div class="bottom-line">
+                  <p class="snippet">
+                    {#if draftText}
+                      <span class="draft-tag">[Bản nháp]</span> {draftText}
+                    {:else}
+                      {item.conversation.last_message || 'Bắt đầu cuộc trò chuyện'}
+                    {/if}
+                  </p>
+                  <div class="badge-and-menu">
+                    {#if item.unread_count > 0}
+                      <span class="unread-badge animate-pulse">{item.unread_count > 99 ? '99+' : item.unread_count}</span>
+                    {/if}
+                    <button
+                      class="item-more-btn"
+                      title="Tùy chọn"
+                      on:click={(e) => toggleContextMenu(item.conversation.custom_id, e)}
+                    >
+                      <MoreVertical size={14} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {/if}
+
             <!-- Context Menu Dropdown -->
-            {#if activeContextMenuConvId === item.conversation.custom_id}
+            {#if activeContextMenuConvId === item.conversation.custom_id && !$sidebarCollapsed}
               <!-- svelte-ignore a11y_click_events_have_key_events -->
               <!-- svelte-ignore a11y_no_static_element_interactions -->
               <div class="item-context-menu" on:click|stopPropagation>
@@ -326,17 +446,19 @@
     {:else}
       <!-- Danh sách Chat Nhóm -->
       {#if filteredGroups.length === 0}
-        <div class="empty-state">
-          <p>{searchQuery.trim() ? 'Không tìm thấy nhóm nào phù hợp' : 'Bạn chưa tham gia nhóm nào.'}</p>
-          <div class="empty-group-btns">
-            <button class="create-group-prompt-btn" on:click={() => (showCreateGroupModal = true)}>
-              + Tạo nhóm ngay
-            </button>
-            <button class="join-link-prompt-btn" on:click={() => (showInviteJoinModal = true)}>
-              🔗 Tham gia bằng link
-            </button>
+        {#if !$sidebarCollapsed}
+          <div class="empty-state">
+            <p>{searchQuery.trim() ? 'Không tìm thấy nhóm nào phù hợp' : 'Bạn chưa tham gia nhóm nào.'}</p>
+            <div class="empty-group-btns">
+              <button class="create-group-prompt-btn stamp-btn" on:click={() => (showCreateGroupModal = true)}>
+                + Tạo nhóm ngay
+              </button>
+              <button class="join-link-prompt-btn stamp-btn stamp-btn-paper" on:click={() => (showInviteJoinModal = true)}>
+                🔗 Tham gia bằng link
+              </button>
+            </div>
           </div>
-        </div>
+        {/if}
       {:else}
         {#each filteredGroups as group}
           {@const draftText = $drafts[group.id]}
@@ -345,35 +467,49 @@
             class:active={$activeGroup?.id === group.id}
             role="button"
             tabindex="0"
-            on:click={() => selectGroup(group)}
-            on:keydown={(e) => e.key === 'Enter' && selectGroup(group)}
+            title={group.name}
+            on:click={() => handleSelectGroup(group)}
+            on:keydown={(e) => e.key === 'Enter' && handleSelectGroup(group)}
           >
             <div class="avatar-container">
               <img src={group.avatar} alt="group-avatar" class="avatar group-avatar-shape" />
             </div>
-            <div class="content">
-              <div class="top-line">
-                <span class="name group-title">{group.name}</span>
-                <span class="time">
-                  {group.updated_at ? new Date(group.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                </span>
-              </div>
-              <div class="bottom-line">
-                <p class="snippet member-tag">
-                  {#if draftText}
-                    <span class="draft-tag">[Bản nháp]</span> {draftText}
-                  {:else}
-                    {group.member_ids?.length || 0} thành viên
+            {#if !$sidebarCollapsed}
+              <div class="content">
+                <div class="top-line">
+                  <span class="name group-title">{group.name}</span>
+                  <span class="time">
+                    {group.updated_at ? new Date(group.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                  </span>
+                </div>
+                <div class="bottom-line">
+                  <p class="snippet member-tag">
+                    {#if draftText}
+                      <span class="draft-tag">[Bản nháp]</span> {draftText}
+                    {:else}
+                      {group.member_ids?.length || 0} thành viên
+                    {/if}
+                  </p>
+                  {#if ($groupUnreadCounts[group.id] || 0) > 0}
+                    <span class="unread-badge group-unread-badge">{$groupUnreadCounts[group.id]}</span>
                   {/if}
-                </p>
-                {#if ($groupUnreadCounts[group.id] || 0) > 0}
-                  <span class="unread-badge group-unread-badge">{$groupUnreadCounts[group.id]}</span>
-                {/if}
+                </div>
               </div>
-            </div>
+            {/if}
           </div>
         {/each}
       {/if}
+    {/if}
+  </div>
+
+  <!-- Sidebar Footer: Palette & Dark Mode Quick Switcher -->
+  <div class="sidebar-theme-footer">
+    {#if !$sidebarCollapsed}
+      <ThemeSwitcher compact={true} />
+    {:else}
+      <button class="icon-btn danger-icon" title="Đăng xuất" on:click={logout}>
+        <LogOut size={16} />
+      </button>
     {/if}
   </div>
 </aside>
@@ -383,10 +519,10 @@
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="modal-overlay" on:click={() => (showUsersModal = false)}>
-    <div class="modal-box glass-card" on:click={(e) => e.stopPropagation()}>
+    <div class="modal-box paper-card" on:click={(e) => e.stopPropagation()}>
       <div class="modal-top">
-        <h3>Bắt đầu cuộc trò chuyện</h3>
-        <button class="close-btn" on:click={() => (showUsersModal = false)}>✕</button>
+        <h3>Bắt đầu cuộc trò chuyện.</h3>
+        <button class="close-btn cozy-icon-btn" on:click={() => (showUsersModal = false)}>✕</button>
       </div>
 
       {#if loadingUsers}
@@ -445,80 +581,272 @@
 <SecuritySessionsModal isOpen={showSecurityModal} onClose={() => (showSecurityModal = false)} />
 
 <style>
-  .sidebar {
-    width: 320px;
-    height: 100vh;
-    border-right: 1px solid var(--border-glass);
-    display: flex;
-    flex-direction: column;
-    background: var(--bg-surface);
+  .mobile-sidebar-scrim {
+    display: none;
   }
 
-  .sidebar-header {
-    padding: 16px 20px;
+  .sidebar {
+    width: 332px;
+    min-width: 332px;
+    height: 100vh;
+    border-right: 2px solid var(--paper-border);
+    display: flex;
+    flex-direction: column;
+    background: var(--paper-card);
+    position: relative;
+    z-index: 30;
+    transition:
+      width 360ms var(--ease-expo-out),
+      min-width 360ms var(--ease-expo-out),
+      transform 360ms var(--ease-expo-out);
+  }
+
+  .sidebar.collapsed {
+    width: 78px;
+    min-width: 78px;
+  }
+
+  /* Deep Contrasting Top Brand Rail */
+  .sidebar-nav-brand {
+    padding: 12px 14px;
+    background: var(--nav-bg);
+    color: var(--nav-text);
+    border-bottom: 2px solid var(--nav-bg-deep);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var(--border-glass);
+    gap: 8px;
   }
 
+  .sidebar.collapsed .sidebar-nav-brand {
+    flex-direction: column;
+    padding: 10px 8px;
+    gap: 8px;
+  }
+
+  .brand-home-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    color: var(--nav-text);
+    cursor: pointer;
+    padding: 0;
+    transition: transform var(--dur-fast) var(--ease-spring);
+  }
+
+  .brand-home-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--nav-text);
+  }
+
+  .nav-brand-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-square-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 250, 240, 0.28);
+    background: rgba(255, 250, 240, 0.14);
+    color: var(--nav-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-spring), background-color 150ms ease;
+  }
+
+  .nav-square-btn:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 250, 240, 0.26);
+  }
+
+  .nav-square-btn:active {
+    transform: scale(0.9);
+  }
+
+  .mobile-close-btn {
+    display: none;
+  }
+
+  /* User Profile Header */
+  .sidebar-header {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-bottom: 1.5px solid var(--paper-border);
+    background: var(--paper-soft);
+  }
+
+  .sidebar.collapsed .sidebar-header {
+    align-items: center;
+    padding: 10px 8px;
+  }
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .my-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 2px solid var(--paper-border-strong);
+    box-shadow: 0 2px 0 var(--stamp-shadow);
+    flex-shrink: 0;
+  }
+
+  .user-text {
+    min-width: 0;
+  }
+
+  .user-info h4 {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--paper-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .online-tag {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--online-color);
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .collapsed-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Tactile Square Icon Buttons: hover -2px, active scale 0.9 */
+  .icon-btn {
+    background: var(--paper-card);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-ink);
+    cursor: pointer;
+    border-radius: var(--radius-btn);
+    width: 33px;
+    height: 33px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 var(--stamp-shadow);
+    transition:
+      transform var(--dur-fast) var(--ease-spring),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .icon-btn:hover {
+    transform: translateY(-2px);
+    background: color-mix(in srgb, var(--honey-light) 26%, var(--paper-card));
+    border-color: var(--honey);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.9);
+  }
+
+  .icon-btn.active-home {
+    background: color-mix(in srgb, var(--pastel-sage) 28%, var(--paper-card));
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+
+  .icon-btn.primary-icon {
+    background: var(--honey-light);
+    border-color: var(--honey-deep);
+    color: var(--honey-ink);
+    box-shadow: 0 2px 0 var(--stamp-shadow-honey);
+  }
+
+  .icon-btn.muted,
+  .icon-btn.danger-icon:hover {
+    color: var(--danger-color);
+    border-color: color-mix(in srgb, var(--danger-color) 45%, var(--paper-border));
+    background: color-mix(in srgb, var(--danger-color) 12%, var(--paper-card));
+  }
+
+  /* Unverified Email Banner */
   .unverified-banner {
-    background: rgba(245, 158, 11, 0.14);
-    border-bottom: 1px solid rgba(245, 158, 11, 0.3);
-    color: #fde68a;
-    padding: 7px 16px;
+    background: color-mix(in srgb, var(--pastel-honey) 28%, var(--paper-card));
+    border-bottom: 1.5px solid color-mix(in srgb, var(--honey) 50%, var(--paper-border));
+    color: var(--paper-ink);
+    padding: 8px 14px;
     font-size: 12px;
+    font-weight: 700;
     display: flex;
     align-items: center;
     gap: 8px;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background-color 160ms ease;
   }
+
   .unverified-banner:hover {
-    background: rgba(245, 158, 11, 0.22);
+    background: color-mix(in srgb, var(--pastel-honey) 42%, var(--paper-card));
   }
+
   .unverified-banner u {
-    font-weight: 600;
-    color: #fbbf24;
+    font-weight: 900;
+    color: var(--accent-primary);
   }
 
-  .user-info { display: flex; align-items: center; gap: 12px; }
-  .my-avatar { width: 40px; height: 40px; border-radius: 50%; }
-  .user-info h4 { font-size: 15px; font-weight: 600; color: #fff; }
-  .online-tag { font-size: 11px; color: var(--online-color); }
-
-  .header-actions { display: flex; gap: 6px; }
-  .icon-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-dim);
-    cursor: pointer;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.2s;
-  }
-  .icon-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
-
+  /* Search Box */
   .search-box {
-    margin: 12px 16px 6px 16px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border-glass);
-    border-radius: var(--radius-md);
+    margin: 12px 14px 8px;
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    border-radius: var(--radius-btn);
     padding: 8px 12px;
     display: flex;
     align-items: center;
     gap: 8px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
   }
-  :global(.search-icon) { color: var(--text-dim); }
+
+  .search-box:focus-within {
+    border-color: var(--accent-primary);
+    background: var(--paper-card);
+    box-shadow: 0 0 0 3px var(--border-focus);
+  }
+
+  :global(.search-icon) {
+    color: var(--paper-dim);
+    flex-shrink: 0;
+  }
+
   .search-box input {
     background: transparent;
     border: none;
-    color: #fff;
+    color: var(--paper-ink);
     font-size: 13px;
+    font-weight: 700;
     width: 100%;
     outline: none;
   }
@@ -526,187 +854,310 @@
   /* Tabs Switcher */
   .sidebar-tabs {
     display: flex;
-    gap: 4px;
-    padding: 4px 16px 8px 16px;
-    border-bottom: 1px solid var(--border-glass);
+    gap: 6px;
+    padding: 4px 14px 10px;
+    border-bottom: 1.5px solid var(--paper-border);
   }
+
   .tab-btn {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    border: none;
-    color: var(--text-dim);
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: var(--radius-btn);
+    background: var(--paper-soft);
+    border: 1.5px solid var(--paper-border);
+    color: var(--paper-muted);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 800;
     cursor: pointer;
-    transition: 0.2s;
-  }
-  .tab-btn:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.05);
-  }
-  .tab-btn.active {
-    background: rgba(167, 139, 250, 0.18);
-    color: #c4b5fd;
-    border: 1px solid rgba(167, 139, 250, 0.35);
+    box-shadow: 0 2px 0 var(--stamp-shadow);
+    transition: transform var(--dur-fast) var(--ease-spring), background-color 150ms ease, color 150ms ease;
   }
 
+  .tab-btn:hover {
+    color: var(--paper-ink);
+    transform: translateY(-1px);
+  }
+
+  .tab-btn:active {
+    transform: translateY(1px);
+  }
+
+  .tab-btn.active {
+    background: var(--nav-bg);
+    color: var(--nav-text);
+    border-color: var(--nav-bg-deep);
+    box-shadow: 0 2px 0 var(--nav-bg-deep);
+  }
+
+  /* Conversation List */
   .conversation-list {
     flex: 1;
     overflow-y: auto;
-    padding: 8px;
+    padding: 10px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
+  }
+
+  .sidebar.collapsed .conversation-list {
+    align-items: center;
+    padding: 10px 6px;
   }
 
   .conversation-item {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    border-radius: var(--radius-md);
+    gap: 11px;
+    padding: 9px 11px;
+    border-radius: 16px;
+    border: 1.5px solid transparent;
+    background: transparent;
     cursor: pointer;
-    transition: 0.2s;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      transform var(--dur-fast) var(--ease-spring),
+      box-shadow 180ms ease;
   }
-  .conversation-item:hover { background: rgba(255, 255, 255, 0.05); }
-  .conversation-item.active { background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.4); }
+
+  .sidebar.collapsed .conversation-item {
+    padding: 6px;
+    justify-content: center;
+  }
+
+  .conversation-item:hover {
+    background: color-mix(in srgb, var(--pastel-honey) 16%, var(--paper-card));
+    border-color: var(--paper-border);
+    transform: translateY(-1px);
+  }
+
+  .conversation-item.active {
+    background: color-mix(in srgb, var(--pastel-sage) 24%, var(--paper-card));
+    border-color: var(--accent-primary);
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--accent-primary) 26%, var(--stamp-shadow));
+  }
 
   .saved-messages-item {
-    background: rgba(56, 189, 248, 0.08);
-    border: 1px dashed rgba(56, 189, 248, 0.3);
-    margin-bottom: 8px;
+    background: color-mix(in srgb, var(--pastel-sky) 16%, var(--paper-card));
+    border: 1.5px dashed color-mix(in srgb, var(--pastel-sky) 65%, var(--paper-border));
+    margin-bottom: 4px;
   }
+
   .saved-messages-item:hover {
-    background: rgba(56, 189, 248, 0.15);
+    background: color-mix(in srgb, var(--pastel-sky) 28%, var(--paper-card));
   }
+
   .saved-avatar-wrap {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: var(--honey-light);
+    border: 1.5px solid var(--honey-deep);
+    color: var(--honey-ink);
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
   }
-  .saved-icon {
-    color: #fff;
-  }
+
   .saved-name {
-    color: #38bdf8;
-    font-weight: 600;
+    color: var(--paper-ink);
+    font-weight: 900 !important;
   }
+
   .saved-snippet {
-    color: #94a3b8;
+    color: var(--paper-muted);
     font-size: 11.5px;
   }
+
   .draft-tag {
-    color: #f43f5e;
-    font-weight: 600;
+    color: var(--danger-color);
+    font-weight: 800;
   }
 
-  .avatar-container { position: relative; }
-  .avatar { width: 44px; height: 44px; border-radius: 50%; }
-  .group-avatar-shape { border-radius: 12px; }
+  .avatar-container {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--paper-border-strong);
+    display: block;
+  }
+
+  .group-avatar-shape {
+    border-radius: 14px;
+  }
+
   .user-status-dot {
     position: absolute;
-    bottom: 2px;
-    right: 2px;
-    width: 10px;
-    height: 10px;
+    bottom: 0;
+    right: 0;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
     background: var(--offline-color);
-    border: 2px solid var(--bg-surface);
+    border: 2px solid var(--paper-card);
   }
-  .user-status-dot.online { background: var(--online-color); }
 
-  .content { flex: 1; overflow: hidden; }
-  .top-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
-  .name { font-size: 14px; font-weight: 500; color: #fff; }
-  .group-title { color: #e0e7ff; font-weight: 600; }
-  .time { font-size: 11px; color: var(--text-dim); }
-  .bottom-line { display: flex; justify-content: space-between; align-items: center; }
-  .snippet {
-    font-size: 12px;
-    color: var(--text-muted);
+  .user-status-dot.online {
+    background: var(--online-color);
+  }
+
+  .mini-unread-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: var(--radius-pill);
+    background: var(--honey);
+    border: 1.5px solid var(--honey-deep);
+    color: var(--honey-ink);
+    font-size: 10px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  .content {
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .top-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+
+  .name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--paper-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 180px;
   }
-  .member-tag { color: #a78bfa; font-size: 11px; }
+
+  .group-title {
+    color: var(--paper-ink);
+  }
+
+  .time {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--paper-dim);
+    flex-shrink: 0;
+  }
+
+  .bottom-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .snippet {
+    font-size: 12px;
+    color: var(--paper-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 175px;
+  }
+
+  .member-tag {
+    color: var(--accent-primary);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
   .unread-badge {
-    background: var(--accent-gradient);
-    color: #fff;
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 10px;
-    font-weight: 700;
+    background: var(--honey);
+    color: var(--honey-ink);
+    border: 1.5px solid var(--honey-deep);
+    font-size: 10.5px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    font-weight: 900;
   }
+
   .group-unread-badge {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: var(--nav-bg);
+    color: var(--nav-text);
+    border-color: var(--nav-bg-deep);
   }
+
   .tab-badge {
-    background: #ef4444;
-    color: #fff;
+    background: var(--honey-light);
+    color: var(--honey-ink);
+    border: 1px solid var(--honey-deep);
     font-size: 10px;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 99px;
-    margin-left: 4px;
-    animation: badgePulse 2.5s infinite;
+    font-weight: 900;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
   }
+
   .badge-and-menu {
     display: flex;
     align-items: center;
     gap: 4px;
     margin-left: auto;
   }
+
   .item-more-btn {
     display: flex;
     align-items: center;
     justify-content: center;
     background: transparent;
     border: none;
-    color: var(--text-dim);
+    color: var(--paper-dim);
     opacity: 0;
-    transition: all 0.2s;
+    transition: opacity 150ms ease, background-color 150ms ease, color 150ms ease;
     cursor: pointer;
-    padding: 2px;
-    border-radius: 4px;
+    padding: 3px;
+    border-radius: 8px;
   }
+
   .conversation-item:hover .item-more-btn {
     opacity: 1;
   }
+
   .item-more-btn:hover {
-    color: var(--text-main);
-    background: rgba(255, 255, 255, 0.12);
+    color: var(--paper-ink);
+    background: var(--paper-soft);
   }
+
   .item-context-menu {
     position: absolute;
-    right: 14px;
-    bottom: -32px;
+    right: 12px;
+    bottom: -36px;
     z-index: 99;
-    background: rgba(17, 24, 39, 0.96);
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(139, 92, 246, 0.35);
-    border-radius: 8px;
-    padding: 4px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    background: var(--paper-card);
+    border: 1.5px solid var(--paper-border-strong);
+    border-radius: 14px;
+    padding: 5px;
+    box-shadow: 0 4px 0 var(--stamp-shadow);
     display: flex;
     flex-direction: column;
-    min-width: 175px;
-    animation: menuFadeIn 0.15s ease-out;
+    min-width: 185px;
+    animation: cozyPopIn 180ms var(--ease-spring);
   }
-  @keyframes menuFadeIn {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+
   .context-item {
     display: flex;
     align-items: center;
@@ -714,104 +1165,182 @@
     padding: 7px 10px;
     border: none;
     background: transparent;
-    color: var(--text-main);
+    color: var(--paper-ink);
     font-size: 12px;
-    border-radius: 6px;
+    font-weight: 700;
+    border-radius: 10px;
     cursor: pointer;
     text-align: left;
     width: 100%;
-    transition: background 0.15s;
   }
+
   .context-item:hover {
-    background: rgba(139, 92, 246, 0.25);
-    color: #fff;
+    background: color-mix(in srgb, var(--pastel-honey) 26%, var(--paper-card));
   }
+
   .animate-pulse {
-    animation: badgePulse 2s infinite;
+    animation: badgePulse 2.2s infinite;
   }
+
   @keyframes badgePulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.08); }
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.07);
+    }
   }
 
   .empty-state {
-    padding: 30px 20px;
+    padding: 26px 16px;
     text-align: center;
-    color: var(--text-dim);
+    color: var(--paper-muted);
     font-size: 13px;
     line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
+
   .empty-group-btns {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-top: 14px;
     width: 100%;
-    max-width: 200px;
-    align-items: center;
-  }
-  .create-group-prompt-btn {
-    width: 100%;
-    background: var(--accent-gradient);
-    border: none;
-    color: #fff;
-    padding: 7px 14px;
-    border-radius: var(--radius-sm);
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .join-link-prompt-btn {
-    width: 100%;
-    background: rgba(167, 139, 250, 0.15);
-    border: 1px solid rgba(167, 139, 250, 0.3);
-    color: #c4b5fd;
-    padding: 7px 14px;
-    border-radius: var(--radius-sm);
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .join-link-prompt-btn:hover {
-    background: rgba(167, 139, 250, 0.25);
-    color: #fff;
+    max-width: 210px;
   }
 
-  /* Modal Overlay */
+  .create-group-prompt-btn,
+  .join-link-prompt-btn {
+    width: 100%;
+    padding: 8px 14px;
+    font-size: 12.5px;
+  }
+
+  /* Sidebar Footer */
+  .sidebar-theme-footer {
+    padding: 10px 12px;
+    border-top: 1.5px solid var(--paper-border);
+    background: var(--paper-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Modal Overlay (New Direct Chat Directory) */
   .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.7);
+    background: var(--overlay-scrim);
     backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
+    z-index: 1100;
+    padding: 16px;
   }
+
   .modal-box {
-    width: 380px;
-    background: var(--bg-surface);
-    border-radius: var(--radius-lg);
-    padding: 20px;
+    width: 390px;
+    max-width: 94vw;
+    border-radius: var(--radius-bento);
+    padding: 22px;
     max-height: 80vh;
     display: flex;
     flex-direction: column;
+    border: 2px solid var(--paper-border-strong);
+    box-shadow: 0 5px 0 var(--stamp-shadow);
+    animation: cozyPopIn 260ms var(--ease-spring);
   }
-  .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .modal-top h3 { font-size: 16px; color: #fff; }
-  .close-btn { background: transparent; border: none; color: var(--text-dim); cursor: pointer; font-size: 16px; }
-  .user-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .modal-top h3 {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--paper-ink);
+  }
+
+  .user-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
   .user-item {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px;
-    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    border-radius: 14px;
+    border: 1.5px solid transparent;
     cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
   }
-  .user-item:hover { background: rgba(255, 255, 255, 0.05); }
-  .u-name { font-size: 14px; color: #fff; font-weight: 500; }
-  .u-sub { font-size: 12px; color: var(--text-dim); }
-  .error-msg { color: #f87171; font-size: 13px; text-align: center; }
+
+  .user-item:hover {
+    background: color-mix(in srgb, var(--pastel-honey) 22%, var(--paper-card));
+    border-color: var(--paper-border);
+  }
+
+  .u-name {
+    font-size: 14px;
+    color: var(--paper-ink);
+    font-weight: 800;
+  }
+
+  .u-sub {
+    font-size: 12px;
+    color: var(--paper-muted);
+  }
+
+  .error-msg {
+    color: var(--danger-color);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* Mobile Drawer Responsive Behavior */
+  @media (max-width: 768px) {
+    .mobile-sidebar-scrim {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: var(--overlay-scrim);
+      z-index: 44;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(86vw, 336px) !important;
+      min-width: 0 !important;
+      transform: translateX(-104%);
+      z-index: 45;
+      box-shadow: 6px 0 0 rgba(43, 51, 24, 0.18);
+    }
+
+    .sidebar.mobile-open {
+      transform: translateX(0);
+    }
+
+    .desktop-collapse-btn {
+      display: none;
+    }
+
+    .mobile-close-btn {
+      display: inline-flex;
+    }
+  }
 </style>

@@ -130,7 +130,7 @@ func main() {
 
 			// Advanced Messaging Routes
 			chat.GET("/pinned/:target_id", chatHandler.GetPinnedMessages)
-			chat.GET("/messages/:id/thread", chatHandler.GetThreadMessages)
+			chat.GET("/messages/:conversation_id/thread", chatHandler.GetThreadMessages)
 			chat.POST("/scheduled", chatHandler.CreateScheduledMessage)
 			chat.GET("/scheduled", chatHandler.GetScheduledMessages)
 			chat.DELETE("/scheduled/:id", chatHandler.CancelScheduledMessage)

@@ -117,7 +117,10 @@ func (h *ChatHandler) GetPinnedMessages(c *gin.Context) {
 
 // GetThreadMessages API lấy các phản hồi trong luồng
 func (h *ChatHandler) GetThreadMessages(c *gin.Context) {
-	rootID := c.Param("id")
+	rootID := c.Param("conversation_id")
+	if rootID == "" {
+		rootID = c.Param("id")
+	}
 	msgs, err := h.msgRepo.GetThreadMessages(c.Request.Context(), rootID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
